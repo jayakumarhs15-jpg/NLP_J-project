@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}State Disaster Relief & Input Subsidy – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('benefits.tracking') }}" class="text-success text-decoration-none">Farmer Benefits</a></li>
+          <li class="breadcrumb-item active" aria-current="page">State Disaster Relief</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);">
+        <i class="fa-solid fa-cloud-showers-water text-primary me-2"></i> State Disaster Relief Funds & Agricultural Input Subsidy
+      </h2>
+      <p class="text-muted small mb-0">Financial assistance for crops damaged by declared state natural disasters (floods, severe drought, cyclones, unseasonal weather).</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="https://agricoop.nic.in" target="_blank" class="btn btn-outline-success btn-sm rounded-pill px-3 py-2">
+        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Dept of Agriculture (Govt)
+      </a>
+      <a href="{{ url_for('benefits.tracking') }}" class="btn btn-success btn-sm rounded-pill px-3 py-2" style="background:#15803D;">
+        <i class="fa-solid fa-list-check me-1"></i> Track Relief
+      </a>
+    </div>
+  </div>
+
+  <!-- 33% CROP DAMAGE THRESHOLD GUIDELINE NOTICE -->
+  <div class="alert alert-info rounded-4 shadow-sm border-info mb-4" role="alert">
+    <div class="d-flex align-items-start gap-3">
+      <i class="fa-solid fa-scale-balanced fs-3 text-primary mt-1"></i>
+      <div>
+        <h5 class="fw-bold mb-1">State Calamity Threshold: 33% Crop Damage Rule</h5>
+        <p class="small mb-0" style="line-height: 1.5;">
+          Under State Disaster Response Fund (SDRF) and National Disaster Response Fund (NDRF) norms, agricultural input subsidy is generally admissible to farmers who have suffered <strong>crop loss of 33% and above</strong> due to notified natural calamities. <em>Note: Specific state rules, crop categories (rainfed vs irrigated vs perennial horticultural crops), and scale of assistance vary by state gazette notification.</em>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- MAIN APPLICATION FORM -->
+    <div class="col-lg-8">
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-file-invoice text-primary me-2"></i> Calamity Relief & Input Subsidy Application
+          </h4>
+          {% if draft %}
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Draft #{{ draft.reference_number }}</span>
+          {% else %}
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Pre-filled from Profile</span>
+          {% endif %}
+        </div>
+
+        <form id="disasterForm">
+          <input type="hidden" name="scheme_type" value="disaster_relief">
+          <input type="hidden" name="scheme_name" value="State Disaster Relief & Calamity Input Subsidy">
+          <input type="hidden" name="government_portal_url" value="https://agricoop.nic.in">
+          {% if draft %}
+            <input type="hidden" name="application_id" value="{{ draft.application_id }}">
+          {% endif %}
+
+          <!-- Section 1: Farmer & Land Details -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">1. Farmer Identification & Revenue Land Details</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Farmer Name</label>
+              <input type="text" name="applicant_name" class="form-control" value="{{ draft.applicant_name if draft else profile.full_name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Mobile Phone</label>
+              <input type="tel" name="phone" class="form-control" value="{{ draft.phone if draft else profile.phone }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">State</label>
+              <input type="text" name="state" class="form-control" value="{{ draft.state if draft else profile.state }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">District</label>
+              <input type="text" name="district" class="form-control" value="{{ draft.district if draft else profile.district }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Taluk / Block / Village</label>
+              <input type="text" name="village" class="form-control" value="{{ draft.village if draft else profile.village }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Total Land Holding (Acres)</label>
+              <input type="number" step="0.1" name="land_size_acres" class="form-control" value="{{ draft.land_size_acres if draft else profile.land_size_acres }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Land Category</label>
+              <select name="ownership_type" class="form-select">
+                <option value="Owned Land" {% if (draft.ownership_type if draft else profile.ownership_type) == 'Owned' %}selected{% endif %}>Owned (Patta / Title Deed)</option>
+                <option value="Cultivating Tenant" {% if (draft.ownership_type if draft else profile.ownership_type) == 'Leased' %}selected{% endif %}>Registered Tenant / Sharecropper</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 2: Calamity Particulars -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">2. Disaster Type & Crop Damage Assessment</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Damaged Crop</label>
+              <input type="text" name="crop_name" class="form-control" value="{{ draft.crop_name if draft else (profile.preferred_crops.split(',')[0] if profile.preferred_crops else 'Paddy') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Disaster / Calamity Nature</label>
+              <select name="damage_reason" class="form-select" required>
+                <option value="Inundation / Flash Floods" {% if draft and draft.damage_reason == 'Inundation / Flash Floods' %}selected{% endif %}>Riverine Inundation / Flash Floods</option>
+                <option value="Severe Drought / Dry Spell" {% if draft and draft.damage_reason == 'Severe Drought / Dry Spell' %}selected{% endif %}>Severe Drought (Continuous Dry Spells)</option>
+                <option value="Cyclone / Heavy Gale Winds" {% if draft and draft.damage_reason == 'Cyclone / Heavy Gale Winds' %}selected{% endif %}>Severe Cyclone & Gale Winds</option>
+                <option value="Unseasonal Hailstorm" {% if draft and draft.damage_reason == 'Unseasonal Hailstorm' %}selected{% endif %}>Unseasonal Hailstorm & Thunder squalls</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Date Disaster Occurred</label>
+              <input type="date" name="damage_date" class="form-control" value="{{ draft.damage_date if draft else '' }}" id="disasterDate" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Affected Plot Area (Acres)</label>
+              <input type="number" step="0.1" name="affected_area_acres" class="form-control" value="{{ draft.affected_area_acres if draft else 2.5 }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Crop Damage Percentage (%)</label>
+              <input type="number" step="1" name="damage_percentage" class="form-control" value="{{ draft.damage_percentage if draft else 50 }}" min="1" max="100" required>
+            </div>
+            <div class="col-md-12">
+              <label class="form-label small fw-bold">Estimated Cost of Input Cultivation Loss (₹)</label>
+              <input type="number" step="500" name="estimated_loss_inr" class="form-control" value="{{ draft.estimated_loss_inr if draft else 35000 }}" required>
+            </div>
+          </div>
+
+          <!-- Section 3: Bank Account for DBT Relief -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">3. Direct Benefit Transfer (DBT) Bank Credentials</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Bank Name</label>
+              <input type="text" name="bank_name" class="form-control" value="{{ draft.bank_name if draft else 'State Bank of India' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Branch Name</label>
+              <input type="text" name="branch_name" class="form-control" value="{{ draft.branch_name if draft else (profile.district ~ ' Main') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Bank Account Number</label>
+              <input type="text" name="account_number_masked" class="form-control" value="{{ draft.account_number_masked if draft else 'XXXXXX3821' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">IFSC Code</label>
+              <input type="text" name="ifsc_code" class="form-control" value="{{ draft.ifsc_code if draft else 'SBIN0001248' }}" required>
+            </div>
+          </div>
+
+          <!-- Section 4: Document & Evidence Upload -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">4. Supporting Disaster Evidence & Geo-tagged Media</h6>
+          <div class="p-3 rounded-4 bg-light mb-4 border">
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-bold mb-1">Select File (Photo / Video / Document)</label>
+                <input type="file" id="disasterFileInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Evidence Type</label>
+                <select id="disasterCatSelect" class="form-select form-select-sm">
+                  <option value="photo">Field Flood/Drought Photo</option>
+                  <option value="video">Field Condition Video Walkthrough</option>
+                  <option value="document">Revenue Adangal / Pahani / Patta</option>
+                  <option value="document">Aadhaar & Bank Passbook Copy</option>
+                </select>
+              </div>
+              <div class="col-md-3 pt-md-3">
+                <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill py-2" onclick="uploadDisasterEvidence()">
+                  <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload File
+                </button>
+              </div>
+            </div>
+
+            <!-- Evidence List Container -->
+            <div id="disasterEvidenceList" class="d-flex flex-wrap gap-2 pt-2">
+              <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-image text-primary"></i> flooded_plot_inspection.webp (112 KB)
+              </span>
+              <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-danger"></i> land_revenue_extract.pdf (320 KB)
+              </span>
+            </div>
+            <input type="hidden" name="documents_json" id="disasterDocsInput" value='[{"name":"flooded_plot_inspection.webp","type":"photo","url":"/static/images/irrigation_drip_field.webp"},{"name":"land_revenue_extract.pdf","type":"document","url":"#"}]'>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-3">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="saveDisasterApp('draft')">
+              <i class="fa-solid fa-bookmark me-1"></i> Save as Draft
+            </button>
+            <button type="button" class="btn btn-primary rounded-pill px-5 py-2 fw-bold" onclick="saveDisasterApp('submit')">
+              <i class="fa-solid fa-paper-plane me-2"></i> Submit Disaster Relief Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-4">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+          <i class="fa-solid fa-circle-question text-primary me-2"></i> Relief Norms Summary
+        </h5>
+        <ul class="list-unstyled small text-secondary mb-0">
+          <li class="mb-2"><i class="fa-solid fa-check text-primary me-2"></i> <strong>Rainfed Crops:</strong> Subsidy up to ₹8,500 per hectare for damage >= 33%.</li>
+          <li class="mb-2"><i class="fa-solid fa-check text-primary me-2"></i> <strong>Irrigated Crops:</strong> Subsidy up to ₹17,000 per hectare for damage >= 33%.</li>
+          <li class="mb-2"><i class="fa-solid fa-check text-primary me-2"></i> <strong>Perennial Crops:</strong> Subsidy up to ₹22,500 per hectare.</li>
+          <li class="mb-0"><i class="fa-solid fa-check text-primary me-2"></i> <strong>Verification:</strong> Enumarated by VAO, Revenue Inspector & Block Agricultural Officer.</li>
+        </ul>
+      </div>
+
+      <div class="card border-0 rounded-4 shadow-sm p-4 text-white" style="background: linear-gradient(135deg, #072B15, #0F5B2A);">
+        <h5 class="fw-bold mb-2">Need Multilingual Assistance?</h5>
+        <p class="small text-white-50 mb-3">Ask questions in English, Tamil, Hindi, or Telugu using speech or text.</p>
+        <button class="btn btn-warning rounded-pill w-100 py-2 fw-bold text-dark" onclick="window.smartFarmVoice.openVoiceModal()">
+          🎙️ Speak with Agri AI Assistant
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const dInput = document.getElementById("disasterDate");
+  if (dInput && !dInput.value) {
+    const today = new Date().toISOString().split('T')[0];
+    dInput.value = today;
+  }
+});
+
+let disasterDocs = [];
+try {
+  const ex = document.getElementById("disasterDocsInput").value;
+  if (ex) disasterDocs = JSON.parse(ex);
+} catch (e) { disasterDocs = []; }
+
+async function uploadDisasterEvidence() {
+  const fileInput = document.getElementById("disasterFileInput");
+  const catSelect = document.getElementById("disasterCatSelect");
+  if (!fileInput.files || fileInput.files.length === 0) {
+    alert("Please select a file to upload.");
+    return;
+  }
+  const file = fileInput.files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("doc_type", catSelect.value);
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Uploading...';
+
+  try {
+    const resp = await fetch("/api/benefits/upload-document", {
+      method: "POST",
+      body: formData
+    });
+    const data = await resp.json();
+    if (data.status === "success") {
+      disasterDocs.push({
+        name: data.file_name,
+        url: data.file_url,
+        type: data.doc_type,
+        size_kb: data.size_kb
+      });
+      document.getElementById("disasterDocsInput").value = JSON.stringify(disasterDocs);
+      renderDisasterEvidenceList();
+      fileInput.value = "";
+      alert("File uploaded successfully.");
+    } else {
+      alert("Upload failed: " + data.message);
+    }
+  } catch (err) {
+    alert("Upload network error.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload File';
+  }
+}
+
+function renderDisasterEvidenceList() {
+  const list = document.getElementById("disasterEvidenceList");
+  list.innerHTML = "";
+  disasterDocs.forEach(d => {
+    const icon = d.type === "photo" ? "fa-image text-primary" : (d.type === "video" ? "fa-video text-info" : "fa-file-pdf text-danger");
+    list.innerHTML += `
+      <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+        <i class="fa-solid ${icon}"></i> ${d.name} (${d.size_kb || 45} KB)
+      </span>
+    `;
+  });
+}
+
+async function saveDisasterApp(actionType) {
+  const form = document.getElementById("disasterForm");
+  const formData = new FormData(form);
+  formData.append("action_type", actionType);
+
+  try {
+    const resp = await fetch("/api/benefits/apply", {
+      method: "POST",
+      body: formData
+    });
+    const result = await resp.json();
+    if (result.status === "success") {
+      alert(result.message);
+      window.location.href = result.redirect_url;
+    } else {
+      alert("Submission error: " + result.message);
+    }
+  } catch (err) {
+    alert("Network error.");
+  }
+}
+</script>
+{% endblock %}

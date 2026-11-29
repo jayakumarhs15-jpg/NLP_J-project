@@ -1,0 +1,200 @@
+{
+  "module": "logistics",
+  "total_records": 3200,
+  "total_columns": 20,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "transport_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "TRN-2026-00001": 1,
+        "TRN-2026-00002": 1,
+        "TRN-2026-00003": 1,
+        "TRN-2026-00004": 1,
+        "TRN-2026-00005": 1
+      }
+    },
+    "farmer_id": {
+      "dtype": "int64",
+      "unique_values": 872,
+      "missing_values": 0,
+      "min": 100.0,
+      "max": 999.0,
+      "mean": 555.2
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Onion": 318,
+        "Tomato": 310,
+        "Banana": 305,
+        "Groundnut": 302,
+        "Cotton": 297
+      }
+    },
+    "produce_quantity_kg": {
+      "dtype": "float64",
+      "unique_values": 2956,
+      "missing_values": 0,
+      "min": 200.9,
+      "max": 3988.8,
+      "mean": 1239.82
+    },
+    "harvest_readiness_time": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Ready Now": 1657,
+        "Ready Tomorrow Morning": 1543
+      }
+    },
+    "collection_location": {
+      "dtype": "str",
+      "unique_values": 50,
+      "missing_values": 0,
+      "top_categories": {
+        "Pernambut, Vellore": 79,
+        "Anaicut, Vellore": 78,
+        "Alanganallur, Madurai": 77,
+        "Natham, Dindigul": 77,
+        "Bodinayakanur, Theni": 77
+      }
+    },
+    "destination_location": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Coimbatore MGR Market": 838,
+        "Oddanchatram Market": 801,
+        "Madurai Mattuthavani": 782,
+        "Salem Agro Mandi": 779
+      }
+    },
+    "vehicle_type": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Eicher 4-Ton Truck": 1106,
+        "Mahindra Bolero Truck": 1081,
+        "Tata Ace (Mini Truck)": 1013
+      }
+    },
+    "vehicle_capacity_kg": {
+      "dtype": "float64",
+      "unique_values": 3,
+      "missing_values": 0,
+      "min": 1200.0,
+      "max": 4200.0,
+      "mean": 2405.78
+    },
+    "travel_distance_km": {
+      "dtype": "float64",
+      "unique_values": 1011,
+      "missing_values": 0,
+      "min": 15.0,
+      "max": 120.0,
+      "mean": 67.61
+    },
+    "estimated_travel_time": {
+      "dtype": "str",
+      "unique_values": 31,
+      "missing_values": 0,
+      "top_categories": {
+        "1.2 hrs": 128,
+        "1.4 hrs": 119,
+        "2.9 hrs": 118,
+        "1.8 hrs": 117,
+        "3.0 hrs": 116
+      }
+    },
+    "produce_perishability": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Medium": 2267,
+        "High": 933
+      }
+    },
+    "storage_temperature": {
+      "dtype": "float64",
+      "unique_values": 1,
+      "missing_values": 0,
+      "min": 28.5,
+      "max": 28.5,
+      "mean": 28.5
+    },
+    "delivery_deadline": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "2026-11-05": 3200
+      }
+    },
+    "transportation_cost": {
+      "dtype": "float64",
+      "unique_values": 1633,
+      "missing_values": 0,
+      "min": 522.0,
+      "max": 4446.0,
+      "mean": 1960.07
+    },
+    "quality_loss_estimate": {
+      "dtype": "float64",
+      "unique_values": 31,
+      "missing_values": 0,
+      "min": 0.005,
+      "max": 0.041,
+      "mean": 0.02
+    },
+    "allocation_status": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "Cooperative Matched": 3200
+      }
+    },
+    "farmer_priority": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Standard": 2267,
+        "High Priority (Perishable)": 933
+      }
+    },
+    "delivery_status": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "In-Transit": 1094,
+        "Delivered": 1054,
+        "Scheduled": 1052
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

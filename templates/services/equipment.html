@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment Reliability Intelligence – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 06</span>
+      <h2 class="mb-0">🚜 Equipment Reliability Intelligence</h2>
+      <p class="text-muted small">Vibration & temperature anomaly detection and mechanical breakdown forecasting.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic AI Model</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Machinery Diagnostic Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Machinery Sensor Diagnostic</h4>
+        <form id="equipmentForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Equipment Type</label>
+            <select id="eqType" class="form-select" required>
+              <option value="Tractor" selected>Tractor (Mahindra / Massey)</option>
+              <option value="Water Pump">Borewell Water Pump (5 HP Submersible)</option>
+              <option value="Power Tiller">Power Tiller / Rotavator</option>
+              <option value="Sprayer">Motorized Knapsack Sprayer</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Operating Hours</label>
+              <input type="number" id="opHours" class="form-control" value="850" min="10" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Age (Years)</label>
+              <input type="number" id="eqAge" class="form-control" value="3.5" step="0.5" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Maintenance History</label>
+            <select id="maintHist" class="form-select">
+              <option value="Regular" selected>Regular (Oil & filters on schedule)</option>
+              <option value="Irregular">Irregular (Delayed oil changes)</option>
+              <option value="Critical Overdue">Critical Overdue</option>
+            </select>
+          </div>
+
+          <!-- Sensor Inputs -->
+          <div class="row g-2 mb-3 p-3 bg-light rounded-3 border">
+            <div class="col-12 mb-1">
+              <label class="form-label fw-bold small text-muted">Sensor Ingestion Readings:</label>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Vibration Level (mm/s)</label>
+              <input type="number" id="vibLevel" class="form-control" value="3.2" step="0.1" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Engine Temp (°C)</label>
+              <input type="number" id="opTemp" class="form-control" value="88.0" step="0.5" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Run Failure Risk Analysis
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Diagnostic Result Card -->
+    <div class="col-lg-7">
+      <div id="equipResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Diagnostic Health Report</h4>
+          <span id="failRiskBadge" class="badge rounded-pill px-3 py-2 fs-6">Risk: Low</span>
+        </div>
+        <p id="equipAdvice" class="mb-3" style="font-size:17px;"></p>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Anomaly Detected?</span>
+            <strong id="anomalyDisplay" class="fs-5 text-success">Normal</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Est. Repair Range</span>
+            <strong id="costRangeDisplay" class="fs-6 text-dark">Rs. 800 - 2,000</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Model Confidence</span>
+            <strong id="equipConfDisplay" class="fs-5 text-primary">95%</strong>
+          </div>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 border small text-muted">
+          <em>Safety Notice: Diagnostic predictions assist routine preventive maintenance. Do not operate machinery with severe brake, hydraulic, or structural faults without certified mechanic sign-off.</em>
+        </div>
+      </div>
+
+      <!-- Machinery Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Farm Equipment Registry</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="equipTable">
+            <thead class="table-light">
+              <tr>
+                <th>Machine & Model</th>
+                <th>Hours</th>
+                <th>Vibration / Temp</th>
+                <th>Failure Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in equipment %}
+              <tr id="eq-row-{{ e.equipment_id }}">
+                <td><strong>{{ e.equipment_type }}</strong><div class="small text-muted">{{ e.equipment_model }}</div></td>
+                <td>{{ e.operating_hours }} hrs</td>
+                <td>{{ e.vibration_level }} mm/s • {{ e.operating_temperature }}°C</td>
+                <td>
+                  <span class="badge {% if e.failure_risk == 'High' %}bg-danger{% elif e.failure_risk == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %} rounded-pill">
+                    {{ e.failure_risk }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment({{ e.equipment_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyEqRow"><td colspan="5" class="text-center text-muted py-3">No equipment registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("equipmentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    equipment_type: document.getElementById("eqType").value,
+    operating_hours: document.getElementById("opHours").value,
+    equipment_age_years: document.getElementById("eqAge").value,
+    maintenance_history: document.getElementById("maintHist").value,
+    vibration_level: document.getElementById("vibLevel").value,
+    operating_temperature: document.getElementById("opTemp").value
+  };
+
+  try {
+    const res = await fetch("/api/equipment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const d = result.diagnostics;
+      document.getElementById("equipResultCard").style.display = "block";
+      document.getElementById("equipAdvice").textContent = d.action_advice;
+      document.getElementById("costRangeDisplay").textContent = d.estimated_repair_cost_range;
+      document.getElementById("equipConfDisplay").textContent = `${Math.round(d.confidence * 100)}%`;
+
+      const anomalySpan = document.getElementById("anomalyDisplay");
+      anomalySpan.textContent = d.sensor_anomaly_detected ? "ANOMALY" : "Normal";
+      anomalySpan.className = d.sensor_anomaly_detected ? "fs-5 text-danger fw-bold" : "fs-5 text-success";
+
+      const badge = document.getElementById("failRiskBadge");
+      badge.textContent = `Risk: ${d.failure_risk}`;
+      badge.className = `badge rounded-pill px-3 py-2 fs-6 ${d.failure_risk === 'High' ? 'bg-danger' : (d.failure_risk === 'Medium' ? 'bg-warning text-dark' : 'bg-success')}`;
+
+      const emptyRow = document.getElementById("emptyEqRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#equipTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `eq-row-${result.equipment_id}`;
+      tr.innerHTML = `
+        <td><strong>${d.equipment_type}</strong><div class="small text-muted">Mahindra 575 DI</div></td>
+        <td>${d.operating_hours} hrs</td>
+        <td>${d.vibration_level} mm/s • ${d.operating_temperature}°C</td>
+        <td><span class="badge ${d.failure_risk === 'High' ? 'bg-danger' : 'bg-warning text-dark'} rounded-pill">${d.failure_risk}</span></td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${result.equipment_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Equipment diagnostic failed.");
+  }
+});
+
+async function deleteEquipment(id) {
+  if (!confirm("Delete this equipment diagnostic?")) return;
+  try {
+    const res = await fetch(`/api/equipment/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`eq-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

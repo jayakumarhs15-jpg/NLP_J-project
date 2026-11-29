@@ -1,0 +1,166 @@
+{
+  "module": "equipment",
+  "total_records": 3200,
+  "total_columns": 16,
+  "duplicate_rows": 0,
+  "missing_summary": {
+    "fault_category": 1599
+  },
+  "columns": {
+    "equipment_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "EQP-2026-00001": 1,
+        "EQP-2026-00002": 1,
+        "EQP-2026-00003": 1,
+        "EQP-2026-00004": 1,
+        "EQP-2026-00005": 1
+      }
+    },
+    "equipment_type": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Tractor (45-55 HP)": 850,
+        "Power Tiller": 834,
+        "Power Sprayer": 761,
+        "Borewell Submersible Pump": 755
+      }
+    },
+    "equipment_model": {
+      "dtype": "str",
+      "unique_values": 7,
+      "missing_values": 0,
+      "top_categories": {
+        "VST Shakti 130 DI": 834,
+        "Aspee HTP Sprayer": 761,
+        "CRI 5HP": 385,
+        "Texmo Aqua 7.5HP": 370,
+        "Mahindra 575 DI": 296
+      }
+    },
+    "operating_hours": {
+      "dtype": "float64",
+      "unique_values": 3028,
+      "missing_values": 0,
+      "min": 100.4,
+      "max": 3198.8,
+      "mean": 1644.74
+    },
+    "equipment_age_years": {
+      "dtype": "float64",
+      "unique_values": 86,
+      "missing_values": 0,
+      "min": 0.5,
+      "max": 9.0,
+      "mean": 4.73
+    },
+    "maintenance_history": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Delayed (6-12 months)": 1098,
+        "Regular (within 90 days)": 1062,
+        "Overdue (> 1 year)": 1040
+      }
+    },
+    "vibration_level": {
+      "dtype": "float64",
+      "unique_values": 461,
+      "missing_values": 0,
+      "min": 1.2,
+      "max": 5.8,
+      "mean": 3.49
+    },
+    "operating_temperature": {
+      "dtype": "float64",
+      "unique_values": 301,
+      "missing_values": 0,
+      "min": 68.0,
+      "max": 98.0,
+      "mean": 83.11
+    },
+    "engine_condition": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Warning - Immediate Service Required": 2177,
+        "Attention Needed": 663,
+        "Normal": 360
+      }
+    },
+    "observed_symptoms": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Rattling and belt noise": 1601,
+        "Normal smooth running": 1599
+      }
+    },
+    "fault_category": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 1599,
+      "top_categories": {
+        "Bearing / Clutch Wear": 1601
+      }
+    },
+    "failure_probability_label": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "High Failure Risk": 2177,
+        "Moderate Failure Risk": 663,
+        "Low Risk": 360
+      }
+    },
+    "maintenance_priority": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Immediate Inspection Needed": 2177,
+        "Schedule Service within 14 Days": 663,
+        "Routine Maintenance": 360
+      }
+    },
+    "estimated_repair_cost": {
+      "dtype": "float64",
+      "unique_values": 2855,
+      "missing_values": 0,
+      "min": 502.0,
+      "max": 14982.0,
+      "mean": 6994.85
+    },
+    "maintenance_status": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Warning - Immediate Service Required": 2177,
+        "Attention Needed": 663,
+        "Normal": 360
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

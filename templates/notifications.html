@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Notification Centre – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">ALERT LOG</span>
+      <h2 class="mb-0">🔔 Farm Notification Centre</h2>
+      <p class="text-muted small">Cross-module weather, crop loss, storage, equipment, and water alerts.</p>
+    </div>
+    <button class="btn btn-outline-success rounded-pill px-4" onclick="markAllRead()">
+      ✓ Mark All Read
+    </button>
+  </div>
+
+  <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+    <div class="d-flex flex-column gap-3">
+      {% for n in notifications %}
+      <div class="p-3 rounded-4 d-flex align-items-center justify-content-between"
+           style="background: {% if n.severity == 'high' %}#FFEBEE{% elif n.severity == 'medium' %}#FFF8E1{% else %}#E8F5E9{% endif %}; border-left: 5px solid {% if n.severity == 'high' %}#D32F2F{% elif n.severity == 'medium' %}#FFA000{% else %}#388E3C{% endif %};">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-light text-dark border">{{ n.module_name.replace('_', ' ').title() }}</span>
+            <strong class="fs-6">{{ n.title }}</strong>
+          </div>
+          <div class="small text-muted">{{ n.message }}</div>
+        </div>
+        <div class="text-end text-nowrap ms-3">
+          <span class="small text-muted d-block">{{ n.created_at[:16] if n.created_at else 'Just now' }}</span>
+          {% if n.is_read %}
+            <span class="badge bg-secondary rounded-pill small">Read</span>
+          {% else %}
+            <span class="badge bg-primary rounded-pill small">Unread</span>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-5">
+        <h4>No notifications logged yet.</h4>
+        <p class="small">All farm modules are operating within safe baseline parameters.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function markAllRead() {
+  try {
+    const res = await fetch("/api/notifications/read-all", { method: "POST" });
+    const data = await res.json();
+    if (data.status === "success") {
+      window.location.reload();
+    }
+  } catch (err) {
+    alert("Could not update notifications.");
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{
+  "module": "waste",
+  "total_records": 3200,
+  "total_columns": 15,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "residue_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "RES-2026-00001": 1,
+        "RES-2026-00002": 1,
+        "RES-2026-00003": 1,
+        "RES-2026-00004": 1,
+        "RES-2026-00005": 1
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Sugarcane": 832,
+        "Cotton": 813,
+        "Paddy": 786,
+        "Coconut": 769
+      }
+    },
+    "residue_type": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Bagasse & Trash": 832,
+        "Cotton Stalks": 813,
+        "Paddy Straw": 786,
+        "Coir Pith & Fronds": 769
+      }
+    },
+    "residue_quantity_kg": {
+      "dtype": "float64",
+      "unique_values": 3170,
+      "missing_values": 0,
+      "min": 500.9,
+      "max": 11999.1,
+      "mean": 6310.32
+    },
+    "moisture_percentage": {
+      "dtype": "float64",
+      "unique_values": 231,
+      "missing_values": 0,
+      "min": 12.0,
+      "max": 35.0,
+      "mean": 23.25
+    },
+    "location": {
+      "dtype": "str",
+      "unique_values": 50,
+      "missing_values": 0,
+      "top_categories": {
+        "Musiri, Tiruchirappalli": 83,
+        "Kaniyambadi, Vellore": 81,
+        "Modakkurichi, Erode": 76,
+        "Palani, Dindigul": 76,
+        "Budalur, Thanjavur": 76
+      }
+    },
+    "utilization_method": {
+      "dtype": "str",
+      "unique_values": 9,
+      "missing_values": 0,
+      "top_categories": {
+        "Biochar": 950,
+        "Biomass Briquettes": 394,
+        "Compost": 298,
+        "Mulching": 286,
+        "Vermicompost": 274
+      }
+    },
+    "processing_cost": {
+      "dtype": "float64",
+      "unique_values": 3125,
+      "missing_values": 0,
+      "min": 163.0,
+      "max": 7128.8,
+      "mean": 2825.71
+    },
+    "transportation_cost": {
+      "dtype": "float64",
+      "unique_values": 3043,
+      "missing_values": 0,
+      "min": 86.6,
+      "max": 4179.2,
+      "mean": 1575.94
+    },
+    "estimated_output_quantity": {
+      "dtype": "float64",
+      "unique_values": 3136,
+      "missing_values": 0,
+      "min": 232.0,
+      "max": 9514.4,
+      "mean": 3791.22
+    },
+    "estimated_market_value": {
+      "dtype": "float64",
+      "unique_values": 3178,
+      "missing_values": 0,
+      "min": 618.4,
+      "max": 53352.9,
+      "mean": 16129.91
+    },
+    "environmental_score": {
+      "dtype": "float64",
+      "unique_values": 21,
+      "missing_values": 0,
+      "min": 7.8,
+      "max": 9.8,
+      "mean": 8.79
+    },
+    "profitability_category": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "High Profit": 1867,
+        "Moderate Profit": 1073,
+        "Low Margin": 260
+      }
+    },
+    "recommended_utilization": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Convert Bagasse & Trash into value-added compost/biochar.": 832,
+        "Convert Cotton Stalks into value-added compost/biochar.": 813,
+        "Convert Paddy Straw into value-added compost/biochar.": 786,
+        "Convert Coir Pith & Fronds into value-added compost/biochar.": 769
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

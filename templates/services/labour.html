@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Labour Coordination – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 02</span>
+      <h2 class="mb-0">👥 Agricultural Labour Coordination</h2>
+      <p class="text-muted small">Worker matching algorithm, task scheduling, and cooperative pooling.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic Optimization</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Labour Request Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Request Agricultural Workers</h4>
+        <form id="labourForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Agricultural Task</label>
+            <select id="taskName" class="form-select" required>
+              <option value="Harvesting" selected>Harvesting / Fruit Picking</option>
+              <option value="Transplanting">Paddy / Seedling Transplanting</option>
+              <option value="Weeding">Manual Inter-Row Weeding</option>
+              <option value="Pruning">Pruning & Trellising</option>
+              <option value="Spraying">Biopesticide Knapsack Spraying</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Crop</label>
+            <select id="cropName" class="form-select">
+              <option value="Tomato" selected>Tomato</option>
+              <option value="Paddy">Paddy / Rice</option>
+              <option value="Coconut">Coconut</option>
+              <option value="Cotton">Cotton</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Workers Needed</label>
+              <input type="number" id="workersNeeded" class="form-control" value="4" min="1" max="25" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Max Daily Wage (Rs.)</label>
+              <input type="number" id="maxWage" class="form-control" value="450" min="200" max="1000" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Task Deadline</label>
+            <input type="date" id="deadline" class="form-control" value="2026-11-05" required>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Match Available Workers
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Match Results & Allocation Plan -->
+    <div class="col-lg-7">
+      <div id="matchCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Worker Matching Plan</h4>
+          <span id="matchStatusBadge" class="badge rounded-pill px-3 py-2 fs-6 bg-success">Allocated</span>
+        </div>
+        <p id="matchExplanation" class="text-muted small mb-3"></p>
+
+        <div id="allocatedWorkersList" class="row g-2 mb-3"></div>
+
+        <div class="p-3 bg-light rounded-3 border">
+          <strong class="text-success small d-block mb-1">💡 Multi-Farm Cooperative Sharing Tip:</strong>
+          <span id="sharingTip" class="small text-muted"></span>
+        </div>
+      </div>
+
+      <!-- Active Requests Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Active Labour Requests</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="requestTable">
+            <thead class="table-light">
+              <tr>
+                <th>Task & Crop</th>
+                <th>Workers</th>
+                <th>Wage / Day</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in requests %}
+              <tr id="req-row-{{ r.request_id }}">
+                <td><strong>{{ r.agricultural_task }}</strong><div class="small text-muted">{{ r.crop_name }}</div></td>
+                <td>{{ r.required_workers }} workers</td>
+                <td>Rs. {{ r.max_daily_wage }}</td>
+                <td><span class="badge bg-success rounded-pill">{{ r.allocation_status }}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteRequest({{ r.request_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyReqRow"><td colspan="5" class="text-center text-muted py-3">No active labour requests.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("labourForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    agricultural_task: document.getElementById("taskName").value,
+    crop_name: document.getElementById("cropName").value,
+    required_workers: document.getElementById("workersNeeded").value,
+    expected_wage: document.getElementById("maxWage").value,
+    task_deadline: document.getElementById("deadline").value
+  };
+
+  try {
+    const res = await fetch("/api/labour", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const m = result.matching;
+      document.getElementById("matchCard").style.display = "block";
+      document.getElementById("matchStatusBadge").textContent = m.status;
+      document.getElementById("matchExplanation").textContent = m.explanation;
+      document.getElementById("sharingTip").textContent = m.multi_farm_sharing_tip;
+
+      const listDiv = document.getElementById("allocatedWorkersList");
+      listDiv.innerHTML = "";
+      m.allocated_workers.forEach(w => {
+        const col = document.createElement("div");
+        col.className = "col-md-6";
+        col.innerHTML = `
+          <div class="p-3 bg-light rounded-3 border">
+            <div class="fw-bold">${w.name} (${w.skill})</div>
+            <div class="small text-muted">📍 ${w.village} • ${w.distance_km} km away</div>
+            <div class="small text-success fw-bold">Wage: Rs. ${w.wage}/day • Match Score: ${w.match_score}%</div>
+          </div>
+        `;
+        listDiv.appendChild(col);
+      });
+
+      const emptyRow = document.getElementById("emptyReqRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#requestTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `req-row-${result.request_id}`;
+      tr.innerHTML = `
+        <td><strong>${data.agricultural_task}</strong><div class="small text-muted">${data.crop_name}</div></td>
+        <td>${data.required_workers} workers</td>
+        <td>Rs. ${data.expected_wage}</td>
+        <td><span class="badge bg-success rounded-pill">${m.status}</span></td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteRequest(${result.request_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Labour match request failed.");
+  }
+});
+
+async function deleteRequest(id) {
+  if (!confirm("Delete this labour request?")) return;
+  try {
+    const res = await fetch(`/api/labour/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`req-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

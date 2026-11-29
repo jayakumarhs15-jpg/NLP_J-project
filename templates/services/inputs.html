@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Input Authenticity & Compatibility – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 04</span>
+      <h2 class="mb-0">🧪 Agricultural Input Authenticity & Compatibility</h2>
+      <p class="text-muted small">Chemical batch verification, expiration check, and tank-mix incompatibility auditing.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic Catalog</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Verify Input Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Verify Seed / Fertilizer / Spray</h4>
+        <form id="inputForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Product Name</label>
+            <input type="text" id="prodName" class="form-control" value="Copper Oxychloride 50 WP" placeholder="E.g. Neem Oil 1500 ppm" required>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Batch Number</label>
+              <input type="text" id="batchNo" class="form-control" value="BATCH-COC-2025" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Expiry Date</label>
+              <input type="date" id="expiryDate" class="form-control" value="2027-06-30" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Planned Tank-Mix Partner (Optional)</label>
+            <input type="text" id="tankMix" class="form-control" placeholder="E.g. Lime Sulphur, Urea, or None">
+            <div class="form-text small">Test chemical combinations to prevent crop scorching and sprayer damage.</div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Quantity to Apply</label>
+              <input type="number" id="qty" class="form-control" value="2.5" step="0.5" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Unit</label>
+              <select id="unit" class="form-select">
+                <option value="Kg">Kilograms (Kg)</option>
+                <option value="Liters" selected>Liters (L)</option>
+                <option value="Grams">Grams (g)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Audit Product Safety & Compatibility
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Verification Result Card -->
+    <div class="col-lg-7">
+      <div id="verifyResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Verification Outcome</h4>
+          <span id="verifyBadge" class="badge rounded-pill px-3 py-2 fs-6">Verified</span>
+        </div>
+        <p id="verifyWarning" class="mb-3" style="font-size:17px;"></p>
+
+        <div class="p-3 bg-light rounded-3 border small mb-2">
+          <strong>Database Match:</strong> <span id="catalogRef"></span> • 
+          <strong>Expiry Status:</strong> <span id="daysExpiryDisplay"></span>
+        </div>
+        <div class="p-3 bg-light rounded-3 border small">
+          <strong>Conflict Matrix Evidence:</strong> <span id="evidInputText"></span>
+        </div>
+      </div>
+
+      <!-- Application Log Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Recent Farm Applications</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="inputTable">
+            <thead class="table-light">
+              <tr>
+                <th>Product</th>
+                <th>Batch</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in applications %}
+              <tr id="app-row-{{ a.application_id }}">
+                <td><strong>{{ a.product_name }}</strong><div class="small text-muted">{{ a.crop_name }}</div></td>
+                <td>{{ a.batch_number }}</td>
+                <td>{{ a.quantity }} {{ a.unit }}</td>
+                <td>
+                  <span class="badge {% if a.verification_status == 'Verified' %}bg-success{% elif a.verification_status == 'Warning' %}bg-danger{% else %}bg-secondary{% endif %} rounded-pill">
+                    {{ a.verification_status }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteInput({{ a.application_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyAppRow"><td colspan="5" class="text-center text-muted py-3">No input applications logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("inputForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    product_name: document.getElementById("prodName").value,
+    batch_number: document.getElementById("batchNo").value,
+    expiry_date: document.getElementById("expiryDate").value,
+    tank_mix_with: document.getElementById("tankMix").value,
+    quantity: document.getElementById("qty").value,
+    unit: document.getElementById("unit").value,
+    crop_name: "Tomato"
+  };
+
+  try {
+    const res = await fetch("/api/inputs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const v = result.verification;
+      document.getElementById("verifyResultCard").style.display = "block";
+      document.getElementById("verifyWarning").textContent = v.safety_warning;
+      document.getElementById("catalogRef").textContent = v.catalog_reference;
+      document.getElementById("daysExpiryDisplay").textContent = v.is_expired ? "EXPIRED" : `${v.days_to_expiry} days remaining`;
+      document.getElementById("evidInputText").textContent = v.evidence;
+
+      const badge = document.getElementById("verifyBadge");
+      badge.textContent = v.status_label;
+      badge.className = `badge rounded-pill px-3 py-2 fs-6 ${v.verification_status === 'Verified' ? 'bg-success' : (v.verification_status === 'Warning' ? 'bg-danger' : 'bg-secondary')}`;
+
+      const emptyRow = document.getElementById("emptyAppRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#inputTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `app-row-${result.app_id}`;
+      tr.innerHTML = `
+        <td><strong>${v.product_name}</strong><div class="small text-muted">Tomato</div></td>
+        <td>${v.batch_number}</td>
+        <td>${data.quantity} ${data.unit}</td>
+        <td><span class="badge ${v.verification_status === 'Verified' ? 'bg-success' : 'bg-danger'} rounded-pill">${v.verification_status}</span></td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteInput(${result.app_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Verification request failed.");
+  }
+});
+
+async function deleteInput(id) {
+  if (!confirm("Delete this input log?")) return;
+  try {
+    const res = await fetch(`/api/inputs/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`app-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

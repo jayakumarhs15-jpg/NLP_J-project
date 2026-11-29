@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Help Centre & Agricultural Glossary – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">FARMER KNOWLEDGE BASE</span>
+    <h2 class="mb-1">📖 Help Centre & Agricultural Guides</h2>
+    <p class="text-muted small">Step-by-step guides, common FAQs, and crop reference gallery in plain English.</p>
+  </div>
+
+  <!-- Crop Gallery (12 Crops Generated) -->
+  <h4 class="fw-bold mb-3">Crop Reference Gallery</h4>
+  <div class="row g-3 mb-5">
+    {% set crops = [
+      ('Tomato', 'crop_tomato.webp', 'Optimal storage temp: 20-24°C, safe RH 80-85%'),
+      ('Rice / Paddy', 'crop_rice.webp', 'Harvest when 80-85% grains turn straw golden'),
+      ('Wheat', 'crop_wheat.webp', 'Critical moisture below 12% for safe silo storage'),
+      ('Maize / Corn', 'crop_maize.webp', 'Requires balanced nitrogen during tasseling stage'),
+      ('Sugarcane', 'crop_sugarcane.webp', 'Dry trash residue optimal for in-situ soil mulching'),
+      ('Cotton', 'crop_cotton.webp', 'Pick during dry sunny mornings; check bollworm threshold'),
+      ('Groundnut', 'crop_groundnut.webp', 'Sun dry pods to 8% moisture to prevent aflatoxin'),
+      ('Banana', 'crop_banana.webp', 'Pseudostem ideal for organic vermicomposting'),
+      ('Chilli', 'crop_chilli.webp', 'Dry pods on clean tarpaulins under direct sunlight'),
+      ('Onion', 'crop_onion.webp', 'Store in ventilated bamboo structures with air draft'),
+      ('Potato', 'crop_potato.webp', 'Avoid light exposure in storage to prevent solanine greening'),
+      ('Coconut', 'crop_coconut.webp', 'Coir pith makes high moisture-retaining organic compost')
+    ] %}
+    {% for name, img_file, tip in crops %}
+    <div class="col-lg-3 col-md-4 col-6">
+      <div class="card border-0 rounded-4 shadow-sm overflow-hidden h-100 bg-white">
+        <img src="{{ url_for('static', filename='images/' + img_file) }}" alt="{{ name }}" style="height:140px; object-fit:cover;">
+        <div class="p-3">
+          <h6 class="fw-bold mb-1">{{ name }}</h6>
+          <p class="small text-muted mb-0">{{ tip }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- FAQs Accordion -->
+  <h4 class="fw-bold mb-3">Frequently Asked Questions</h4>
+  <div class="accordion rounded-4 shadow-sm overflow-hidden mb-5" id="faqAccordion">
+    <div class="accordion-item border-0 border-bottom">
+      <h2 class="accordion-header" id="headingOne">
+        <button class="accordion-button fw-bold text-success" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+          How do I use the Voice Assistant?
+        </button>
+      </h2>
+      <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Tap the floating green microphone button at the bottom-right corner of any screen. Speak commands such as <em>"open storage"</em>, <em>"open crop loss"</em>, <em>"go home"</em>, or ask agricultural questions like <em>"my tomato plants are wilting, what should I do?"</em>. The assistant displays your transcript live, navigates or reads the answer aloud in plain English.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item border-0 border-bottom">
+      <h2 class="accordion-header" id="headingTwo">
+        <button class="accordion-button collapsed fw-bold text-success" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+          What happens if my microphone is not supported or permission is denied?
+        </button>
+      </h2>
+      <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          If microphone permission is declined or your browser does not support Web Speech, a text input box automatically appears inside the voice modal. You can type any command or question and receive the exact same answer and read-aloud functionality.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item border-0">
+      <h2 class="accordion-header" id="headingThree">
+        <button class="accordion-button collapsed fw-bold text-success" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+          What does the "Demo / Synthetic Data" badge mean?
+        </button>
+      </h2>
+      <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          In compliance with agricultural transparency rules, SmartFarm 360 clearly labels any feature or model driven by generated synthetic datasets. This ensures simulated sensor readings and test predictions are never confused with certified laboratory or statutory insurance determinations.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Cultivation Guide – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Crop Cultivation Guide</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-book-open-reader text-success me-2"></i> Scientific Crop Cultivation Guide</h2>
+      <p class="text-muted small mb-0">Authoritative ICAR, TNAU & State University protocols from land preparation through harvest maturity.</p>
+    </div>
+    <div>
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-graduation-cap me-1"></i> ICAR & TNAU Grounded
+      </span>
+    </div>
+  </div>
+
+  <!-- Crop Selection Bar -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <form method="GET" action="{{ url_for('views.cultivation_guide') }}" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Select Crop</label>
+        <select class="form-select form-select-sm" name="crop" id="selectCrop" onchange="this.form.submit()">
+          {% for c in supported_crops %}
+            <option value="{{ c.key }}" {% if c.key == guide.crop_key %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Select Variety</label>
+        <select class="form-select form-select-sm" name="variety" id="selectVariety">
+          {% for v in guide.varieties %}
+            <option value="{{ v.name }}" {% if v.name == guide.selected_variety %}selected{% endif %}>{{ v.name }} ({{ v.duration }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Sowing Date (for Calendar)</label>
+        <input type="date" class="form-control form-control-sm" name="sowing_date" id="inputSowingDate" value="{{ guide.sowing_date }}">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill py-2 fw-semibold">
+          <i class="fa-solid fa-arrows-rotate me-1"></i> Update Schedule
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Hero Header for Selected Crop -->
+  <div class="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden" style="background: linear-gradient(135deg, #072B15, #0F5B2A); color: white;">
+    <div class="row g-0 align-items-center">
+      <div class="col-md-4">
+        <img src="{{ url_for('static', filename='images/' + guide.image) }}" class="img-fluid w-100 h-100" style="object-fit: cover; min-height: 220px;" alt="{{ guide.crop_name }}">
+      </div>
+      <div class="col-md-8 p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">{{ guide.tamil_name }}</span>
+            <h3 class="fw-bold mb-1">{{ guide.crop_name }}</h3>
+            <p class="text-white-50 small mb-0"><i class="fa-solid fa-location-dot me-1"></i> {{ guide.location }} | Season: {{ guide.season }}</p>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-light text-dark px-3 py-2 rounded-pill fs-6">Duration: {{ guide.duration_days }} Days</span>
+          </div>
+        </div>
+        <div class="row g-2 pt-3 border-top border-success mt-2 small">
+          <div class="col-4">
+            <span class="text-white-50">Sowing Date:</span>
+            <strong class="d-block text-white">{{ guide.sowing_date }}</strong>
+          </div>
+          <div class="col-4">
+            <span class="text-white-50">Expected Harvest:</span>
+            <strong class="d-block text-warning">{{ guide.expected_harvest_date }}</strong>
+          </div>
+          <div class="col-4">
+            <span class="text-white-50">Chosen Variety:</span>
+            <strong class="d-block text-white">{{ guide.selected_variety }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crop Lifecycle Timeline -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-timeline text-success me-2"></i> Crop Growth Stages & Calendar Schedule</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Growth Stage</th>
+            <th>Crop Age</th>
+            <th>Calendar Schedule</th>
+            <th>Agronomic Focus</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stg in guide.timeline %}
+            <tr {% if stg.is_current %}class="table-success"{% endif %}>
+              <td class="fw-bold text-dark">
+                {% if stg.is_current %}<i class="fa-solid fa-circle-play text-success me-1"></i>{% endif %}
+                {{ stg.stage_name }}
+              </td>
+              <td>Days {{ stg.start_day }} – {{ stg.end_day }}</td>
+              <td><strong>{{ stg.calendar_start }}</strong> to <strong>{{ stg.calendar_end }}</strong></td>
+              <td class="small">{{ stg.focus }}</td>
+              <td>
+                {% if stg.is_current %}
+                  <span class="badge bg-success text-white rounded-pill px-2 py-1">Active Stage</span>
+                {% else %}
+                  <span class="badge bg-light text-muted border rounded-pill">Scheduled</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 6 AGRONOMIC STAGES ACCORDION / TABS -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- 1. Land Preparation -->
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-tractor me-2"></i> 1. Land Preparation & Soil Tilth</h5>
+        </div>
+        <div class="card-body p-3 small">
+          <img src="{{ url_for('static', filename='images/stage_land_prep.webp') }}" class="img-fluid rounded-3 mb-3" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Land Preparation & Ploughing">
+          <p><strong>Ploughing Protocol:</strong> {{ guide.land_prep.ploughing }}</p>
+          <p><strong>Soil Conditioning & Manure:</strong> {{ guide.land_prep.soil_conditioning }}</p>
+          <p><strong>Drainage Arrangements:</strong> {{ guide.land_prep.drainage }}</p>
+          <p class="mb-0"><strong>Field Levelling:</strong> {{ guide.land_prep.levelling or 'Level thoroughly with laser leveller to maintain uniform water distribution.' }}</p>
+        </div>
+      </div>
+
+      <!-- 2. Seed Selection and Sowing -->
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-seedling me-2"></i> 2. Seed Selection & Sowing</h5>
+        </div>
+        <div class="card-body p-3 small">
+          <img src="{{ url_for('static', filename='images/stage_seed_sowing.webp') }}" class="img-fluid rounded-3 mb-3" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Seed Selection & Nursery Sowing">
+          <p><strong>Seed Rate:</strong> {{ guide.seeds_sowing.seed_rate }}</p>
+          <p><strong>Seed Treatment:</strong> {{ guide.seeds_sowing.seed_treatment }}</p>
+          <p><strong>Nursery Management:</strong> {{ guide.seeds_sowing.nursery }}</p>
+          <p class="mb-0"><strong>Transplanting & Spacing:</strong> {{ guide.seeds_sowing.transplanting }}</p>
+        </div>
+      </div>
+
+      <!-- 3. Fertilizer Recommendations -->
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-flask text-success me-2"></i> 3. Nutrient & Fertilizer Management</h5>
+        </div>
+        <div class="card-body p-3 small">
+          <img src="{{ url_for('static', filename='images/stage_fertilizer.webp') }}" class="img-fluid rounded-3 mb-3" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Nutrient & Fertilizer Application">
+          <div class="p-2 bg-light rounded border mb-2">
+            <strong class="text-dark">Basal Dose:</strong> {{ guide.fertilizer.basal }}
+          </div>
+          <div class="p-2 bg-light rounded border mb-2">
+            <strong class="text-dark">Top Dressing 1:</strong> {{ guide.fertilizer.top_dress_1 }}
+          </div>
+          <div class="p-2 bg-light rounded border mb-2">
+            <strong class="text-dark">Top Dressing 2:</strong> {{ guide.fertilizer.top_dress_2 }}
+          </div>
+          {% if guide.fertilizer.top_dress_3 %}
+            <div class="p-2 bg-light rounded border">
+              <strong class="text-dark">Foliar Micronutrient Application:</strong> {{ guide.fertilizer.top_dress_3 }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- 4. Integrated Pest & Disease Management -->
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-bug text-danger me-2"></i> 4. Integrated Pest & Disease Management (IPM)</h5>
+        </div>
+        <div class="card-body p-3">
+          <img src="{{ url_for('static', filename='images/stage_pest_ipm.webp') }}" class="img-fluid rounded-3 mb-3" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Integrated Pest Management Scouting">
+          <h6 class="fw-bold text-dark border-bottom pb-1 mb-2">Major Insect Pests</h6>
+          {% for p in guide.ipm.pests %}
+            <div class="mb-3 p-2 bg-light rounded border">
+              <strong class="text-danger">{{ p.name }}</strong>
+              <p class="small text-muted mb-1"><strong>Symptoms:</strong> {{ p.symptom }}</p>
+              <p class="small text-dark mb-0"><strong>Control Measure:</strong> {{ p.control }}</p>
+            </div>
+          {% endfor %}
+
+          <h6 class="fw-bold text-dark border-bottom pb-1 mb-2 mt-3">Major Plant Diseases</h6>
+          {% for d in guide.ipm.diseases %}
+            <div class="mb-2 p-2 bg-light rounded border">
+              <strong class="text-danger">{{ d.name }}</strong>
+              <p class="small text-muted mb-1"><strong>Symptoms:</strong> {{ d.symptom }}</p>
+              <p class="small text-dark mb-0"><strong>Control Measure:</strong> {{ d.control }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 5. Harvesting & Post-Harvest Storage -->
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-wheat-awn me-2"></i> 5. Harvesting & Post-Harvest Storage</h5>
+        </div>
+        <div class="card-body p-3 small">
+          <img src="{{ url_for('static', filename='images/stage_harvest.webp') }}" class="img-fluid rounded-3 mb-3" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Crop Harvesting & Storage">
+          <p><strong>Maturity Indicators:</strong> {{ guide.harvesting.maturity_signs }}</p>
+          <p><strong>Harvesting Method:</strong> {{ guide.harvesting.method }}</p>
+          <p class="mb-0"><strong>Drying & Safe Storage:</strong> {{ guide.harvesting.threshing_storage }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR: GEMINI AGRONOMIST QUESTION ANSWERING -->
+    <div class="col-lg-4">
+      <div class="card border-0 rounded-4 shadow-sm p-4 sticky-top" style="top: 90px; background: #FFFFFF;">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="fs-4">🤖</span>
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">Gemini Agronomist</h5>
+            <small class="text-muted">Ask anything about {{ guide.crop_name }}</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Ask your question in English or Tamil:</label>
+          <textarea class="form-control" id="agriQuestionInput" rows="3" placeholder="E.g., What should I spray for leaf yellowing at 45 days?"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <select class="form-select form-select-sm w-50" id="aiLangSelect">
+            <option value="en" selected>English</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="hi">Hindi (हिंदी)</option>
+          </select>
+          <button class="btn btn-success btn-sm rounded-pill px-3" onclick="askCropAI()">
+            <i class="fa-solid fa-paper-plane me-1"></i> Ask AI
+          </button>
+        </div>
+
+        <!-- AI Response Box -->
+        <div id="aiResponseCard" class="p-3 rounded-3 border d-none" style="background: #F0FDF4; font-size: 0.88rem; max-height: 350px; overflow-y: auto;">
+          <strong class="text-success d-block mb-1">Expert Agronomy Response:</strong>
+          <div id="aiResponseText" style="line-height: 1.6; white-space: pre-line;"></div>
+        </div>
+
+        <!-- Reminders Checklist -->
+        <div class="mt-4 pt-3 border-top">
+          <h6 class="fw-bold text-dark small mb-2"><i class="fa-solid fa-bell text-warning me-1"></i> Critical Reminders</h6>
+          <div class="form-check small mb-1">
+            <input class="form-check-input" type="checkbox" id="rem1" checked>
+            <label class="form-check-label" for="rem1">Apply Zinc Sulphate separately from DAP</label>
+          </div>
+          <div class="form-check small mb-1">
+            <input class="form-check-input" type="checkbox" id="rem2">
+            <label class="form-check-label" for="rem2">Scout for Stem Borer dead-hearts weekly</label>
+          </div>
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="rem3">
+            <label class="form-check-label" for="rem3">Drain standing water 10 days before harvest</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function askCropAI() {
+  const query = document.getElementById('agriQuestionInput').value.trim();
+  if (!query) {
+    alert("Please enter a question.");
+    return;
+  }
+  const lang = document.getElementById('aiLangSelect').value;
+  const crop = "{{ guide.crop_key }}";
+  
+  const resCard = document.getElementById('aiResponseCard');
+  const resText = document.getElementById('aiResponseText');
+  resCard.classList.remove('d-none');
+  resText.innerHTML = "<em>Consulting Gemini 3.5 Agronomist...</em>";
+
+  try {
+    const resp = await fetch('/api/cultivation-guide/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query, crop: crop, language: lang })
+    });
+    const data = await resp.json();
+    resText.textContent = data.answer;
+  } catch (err) {
+    resText.textContent = "Unable to connect to AI assistant right now. Please refer to the IPM section above.";
+  }
+}
+</script>
+{% endblock %}

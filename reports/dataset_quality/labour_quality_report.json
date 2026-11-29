@@ -1,0 +1,184 @@
+{
+  "module": "labour",
+  "total_records": 3200,
+  "total_columns": 17,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "labour_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "LAB-2026-00001": 1,
+        "LAB-2026-00002": 1,
+        "LAB-2026-00003": 1,
+        "LAB-2026-00004": 1,
+        "LAB-2026-00005": 1
+      }
+    },
+    "farmer_id": {
+      "dtype": "int64",
+      "unique_values": 873,
+      "missing_values": 0,
+      "min": 100.0,
+      "max": 999.0,
+      "mean": 553.83
+    },
+    "village": {
+      "dtype": "str",
+      "unique_values": 50,
+      "missing_values": 0,
+      "top_categories": {
+        "Srirangam": 83,
+        "Nanguneri": 82,
+        "Manachanallur": 79,
+        "Cheranmahadevi": 78,
+        "Chinnamanur": 77
+      }
+    },
+    "district": {
+      "dtype": "str",
+      "unique_values": 10,
+      "missing_values": 0,
+      "top_categories": {
+        "Tiruchirappalli": 373,
+        "Theni": 352,
+        "Tirunelveli": 334,
+        "Dindigul": 329,
+        "Vellore": 326
+      }
+    },
+    "worker_skill": {
+      "dtype": "str",
+      "unique_values": 6,
+      "missing_values": 0,
+      "top_categories": {
+        "Sugarcane Cutting": 554,
+        "Paddy Transplanting & Weeding": 551,
+        "Tractor Ploughing": 546,
+        "Cotton Hand-Picking": 529,
+        "Vegetable Picking & Sorting": 528
+      }
+    },
+    "available_workers": {
+      "dtype": "int64",
+      "unique_values": 16,
+      "missing_values": 0,
+      "min": 0.0,
+      "max": 15.0,
+      "mean": 7.07
+    },
+    "required_workers": {
+      "dtype": "int64",
+      "unique_values": 11,
+      "missing_values": 0,
+      "min": 2.0,
+      "max": 12.0,
+      "mean": 7.04
+    },
+    "agricultural_task": {
+      "dtype": "str",
+      "unique_values": 5,
+      "missing_values": 0,
+      "top_categories": {
+        "Field Ploughing": 678,
+        "Transplanting": 660,
+        "Hand Weeding": 621,
+        "Harvesting & Grading": 621,
+        "Spraying": 620
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Brinjal": 312,
+        "Onion": 306,
+        "Maize": 300,
+        "Chilli": 295,
+        "Cotton": 294
+      }
+    },
+    "task_start_date": {
+      "dtype": "str",
+      "unique_values": 361,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-10-23": 19,
+        "2025-07-25": 19,
+        "2025-11-03": 19,
+        "2025-06-01": 19,
+        "2025-03-29": 17
+      }
+    },
+    "task_deadline": {
+      "dtype": "str",
+      "unique_values": 10,
+      "missing_values": 0,
+      "top_categories": {
+        "2026-01-29": 351,
+        "2026-02-01": 348,
+        "2026-02-04": 333,
+        "2026-02-06": 330,
+        "2026-02-02": 321
+      }
+    },
+    "working_hours": {
+      "dtype": "float64",
+      "unique_values": 1,
+      "missing_values": 0,
+      "min": 8.0,
+      "max": 8.0,
+      "mean": 8.0
+    },
+    "expected_wage": {
+      "dtype": "int64",
+      "unique_values": 26,
+      "missing_values": 0,
+      "min": 400.0,
+      "max": 650.0,
+      "mean": 524.6
+    },
+    "travel_distance_km": {
+      "dtype": "float64",
+      "unique_values": 131,
+      "missing_values": 0,
+      "min": 2.0,
+      "max": 15.0,
+      "mean": 8.51
+    },
+    "availability_status": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Available": 1838,
+        "Partially Available": 1362
+      }
+    },
+    "allocation_status": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Allocated": 1838,
+        "Pending Pooling": 1362
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

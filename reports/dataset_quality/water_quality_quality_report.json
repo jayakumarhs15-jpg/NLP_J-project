@@ -1,0 +1,169 @@
+{
+  "module": "water_quality",
+  "total_records": 3200,
+  "total_columns": 17,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "water_reading_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "WTR-2026-00001": 1,
+        "WTR-2026-00002": 1,
+        "WTR-2026-00003": 1,
+        "WTR-2026-00004": 1,
+        "WTR-2026-00005": 1
+      }
+    },
+    "farm_id": {
+      "dtype": "int64",
+      "unique_values": 875,
+      "missing_values": 0,
+      "min": 100.0,
+      "max": 999.0,
+      "mean": 551.04
+    },
+    "water_source": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Open Farm Well": 861,
+        "Canal Water (PAP/Bhavani)": 826,
+        "Deep Borewell (> 500 ft)": 761,
+        "Farm Pond": 752
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Onion": 329,
+        "Brinjal": 300,
+        "Paddy": 300,
+        "Cotton": 299,
+        "Sugarcane": 293
+      }
+    },
+    "crop_growth_stage": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Flowering": 853,
+        "Fruiting": 794,
+        "Seedling": 794,
+        "Vegetative": 759
+      }
+    },
+    "water_ph": {
+      "dtype": "float64",
+      "unique_values": 244,
+      "missing_values": 0,
+      "min": 5.85,
+      "max": 9.12,
+      "mean": 7.35
+    },
+    "electrical_conductivity": {
+      "dtype": "float64",
+      "unique_values": 305,
+      "missing_values": 0,
+      "min": 0.3,
+      "max": 4.5,
+      "mean": 1.11
+    },
+    "temperature_c": {
+      "dtype": "float64",
+      "unique_values": 91,
+      "missing_values": 0,
+      "min": 22.0,
+      "max": 31.0,
+      "mean": 26.48
+    },
+    "turbidity": {
+      "dtype": "float64",
+      "unique_values": 186,
+      "missing_values": 0,
+      "min": 1.5,
+      "max": 20.0,
+      "mean": 10.8
+    },
+    "total_dissolved_solids": {
+      "dtype": "float64",
+      "unique_values": 305,
+      "missing_values": 0,
+      "min": 192.0,
+      "max": 2880.0,
+      "mean": 708.77
+    },
+    "sodium_level": {
+      "dtype": "float64",
+      "unique_values": 788,
+      "missing_values": 0,
+      "min": 15.1,
+      "max": 95.0,
+      "mean": 54.74
+    },
+    "observation_date": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "2026-11-01": 3200
+      }
+    },
+    "historical_variation": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "Stable": 3200
+      }
+    },
+    "water_quality_category": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Safe for Irrigation": 2827,
+        "Moderate Restriction": 283,
+        "Severe Restriction (Alkaline/Saline Hazard)": 90
+      }
+    },
+    "crop_specific_risk": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Low Risk - Optimal for Field Crops": 2827,
+        "Moderate Risk - Apply Gypsum and flush root zone": 283,
+        "High Risk - Osmotic stress and leaf burn": 90
+      }
+    },
+    "laboratory_verification_status": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Field Test Safe": 2827,
+        "Periodic Testing Advised": 373
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

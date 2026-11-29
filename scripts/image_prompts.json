@@ -1,0 +1,73 @@
+{
+  "hero": {
+    "filename": "hero_farmer.webp",
+    "prompt": "Photorealistic image of an Indian farmer holding a smartphone in a lush green agricultural field in Tamil Nadu at sunrise with golden sunlight, modern smart farming, 8k resolution, natural lighting, no text, no watermark",
+    "alt": "Indian farmer using smartphone in lush green field at sunrise"
+  },
+  "about": {
+    "filename": "about_inspection.webp",
+    "prompt": "Photorealistic image of an Indian agricultural expert and farmer inspecting healthy crops in a field with a digital tablet and mobile phone, bright day, high detail, no text",
+    "alt": "Farmer inspecting crops with digital device"
+  },
+  "crop_loss": {
+    "filename": "service_crop_loss.webp",
+    "prompt": "Detailed photorealistic close-up of agricultural plant leaves showing early pest damage being carefully inspected by an agronomist hand with magnifying lens in a farm, natural light, no text",
+    "alt": "Crop loss and leaf damage inspection in farm field"
+  },
+  "labour": {
+    "filename": "service_labour.webp",
+    "prompt": "Photorealistic image of a cooperative group of Indian farm workers actively harvesting crops in a vibrant green rural field under warm morning sunlight, natural farm setting, no text",
+    "alt": "Agricultural labour team harvesting crops in field"
+  },
+  "storage": {
+    "filename": "service_storage.webp",
+    "prompt": "Photorealistic well-organized agricultural warehouse with neatly stacked sacks of harvested grains and crates of red tomatoes under clean storage conditions, no text",
+    "alt": "Harvested grain sacks and vegetable crates in storage warehouse"
+  },
+  "inputs": {
+    "filename": "service_inputs.webp",
+    "prompt": "Photorealistic farm supply store shelf displaying organized agricultural seed bags, certified organic fertilizers, and bio-nutrients, clean natural lighting, no readable brand text",
+    "alt": "Agricultural inputs, seed bags and fertilizer products"
+  },
+  "waste": {
+    "filename": "service_waste.webp",
+    "prompt": "Photorealistic image of an organic farm compost bed and dark rich vermicompost with golden straw mulch being turned over on a sustainable farm, natural sunlight, no text",
+    "alt": "Farm residue composting and vermicompost bed"
+  },
+  "equipment": {
+    "filename": "service_equipment.webp",
+    "prompt": "Photorealistic modern red tractor parked in a farm workshop yard with technician doing routine maintenance inspection, tools nearby, clean sunlight, no text",
+    "alt": "Tractor receiving maintenance inspection in farm yard"
+  },
+  "logistics": {
+    "filename": "service_logistics.webp",
+    "prompt": "Photorealistic rural pickup truck loaded with fresh green produce and tomato crates traveling along a scenic road bordered by coconut palms in Tamil Nadu, morning light, no text",
+    "alt": "Produce delivery truck on rural road with fresh harvest"
+  },
+  "water_quality": {
+    "filename": "service_water_quality.webp",
+    "prompt": "Photorealistic image of a farmer hand holding a clear glass beaker of irrigation water for quality testing beside a flowing canal and borewell in a sunny green farm, no text",
+    "alt": "Water sample testing beside farm irrigation canal"
+  },
+  "crops": {
+    "tomato": {"filename": "crop_tomato.webp", "prompt": "Vibrant fresh ripe red tomatoes growing on vine in sunny field, photorealistic, no text", "alt": "Fresh ripe tomatoes on vine"},
+    "rice": {"filename": "crop_rice.webp", "prompt": "Golden ripe paddy rice crop ears ready for harvest in paddy field, photorealistic, no text", "alt": "Golden ripe rice crop"},
+    "wheat": {"filename": "crop_wheat.webp", "prompt": "Golden wheat ears glowing in sunlight in agricultural field, photorealistic, no text", "alt": "Golden wheat crop"},
+    "maize": {"filename": "crop_maize.webp", "prompt": "Healthy green maize corn cobs on stalk in sunny farm field, photorealistic, no text", "alt": "Fresh corn maize on stalk"},
+    "sugarcane": {"filename": "crop_sugarcane.webp", "prompt": "Tall green sugarcane plantation in rural Tamil Nadu, photorealistic, no text", "alt": "Tall sugarcane stalks in plantation"},
+    "cotton": {"filename": "crop_cotton.webp", "prompt": "Fluffy white ripe cotton bolls ready for picking on green cotton plants, photorealistic, no text", "alt": "Ripe white cotton bolls"},
+    "groundnut": {"filename": "crop_groundnut.webp", "prompt": "Harvested fresh groundnut peanuts with leafy plant on farm soil, photorealistic, no text", "alt": "Freshly harvested groundnuts"},
+    "banana": {"filename": "crop_banana.webp", "prompt": "Lush green banana tree bearing large bunch of healthy green bananas in plantation, photorealistic, no text", "alt": "Banana tree with fresh fruit bunch"},
+    "chilli": {"filename": "crop_chilli.webp", "prompt": "Bright red and green hot chilli peppers ripening on plant in farm garden, photorealistic, no text", "alt": "Red and green chillies on plant"},
+    "onion": {"filename": "crop_onion.webp", "prompt": "Freshly harvested red onions drying on farm field under sunlight, photorealistic, no text", "alt": "Harvested fresh red onions"},
+    "potato": {"filename": "crop_potato.webp", "prompt": "Clean freshly dug organic potatoes on dark fertile farm soil, photorealistic, no text", "alt": "Freshly dug organic potatoes"},
+    "coconut": {"filename": "crop_coconut.webp", "prompt": "High cluster of green tender coconuts on top of palm tree against blue sky, photorealistic, no text", "alt": "Fresh green coconuts on palm tree"}
+  },
+  "weather": {
+    "sunny": {"filename": "weather_sunny.webp", "prompt": "Bright blue sunny sky over lush green farm landscape with gentle sunlight, photorealistic", "alt": "Sunny weather over green farm"},
+    "cloudy": {"filename": "weather_cloudy.webp", "prompt": "Soft overcast clouds over expansive agricultural valley with green crops, photorealistic", "alt": "Cloudy weather over farm field"},
+    "rainy": {"filename": "weather_rainy.webp", "prompt": "Fresh gentle rain falling on green crop fields with water droplets on leaves, photorealistic", "alt": "Rain falling on farm field"},
+    "stormy": {"filename": "weather_stormy.webp", "prompt": "Dramatic dark rain storm clouds moving over rural farmland with distant lightning, photorealistic", "alt": "Storm clouds over farmland"},
+    "dry_hot": {"filename": "weather_dry_hot.webp", "prompt": "Warm golden hazy summer day over rural farm fields with clear horizon, photorealistic", "alt": "Warm dry weather over farmland"}
+  }
+}

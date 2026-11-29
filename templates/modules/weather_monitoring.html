@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Weather and Climate Monitoring – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Weather and Climate Monitoring</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-cloud-sun-rain text-danger me-2"></i> Weather & Climate Monitoring</h2>
+      <p class="text-muted small mb-0">Live meteorological observations, 7-day agricultural forecasts, extreme weather warnings, and historical IMD agro-climatic norms.</p>
+    </div>
+    <div>
+      <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-satellite me-1"></i> Live Open-Meteo Synced
+      </span>
+    </div>
+  </div>
+
+  <!-- LOCATION SELECTION BAR -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <form method="GET" action="{{ url_for('views.weather_monitoring') }}" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Select State</label>
+        <select class="form-select form-select-sm" name="state" id="wState" onchange="this.form.submit()">
+          {% for st in locations.keys() %}
+            <option value="{{ st }}" {% if st == weather.location.state %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Select District</label>
+        <select class="form-select form-select-sm" name="district" id="wDistrict" onchange="this.form.submit()">
+          {% for d in locations[weather.location.state].keys() if weather.location.state in locations %}
+            <option value="{{ d }}" {% if d == weather.location.district %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold">Select Village / Block</label>
+        <select class="form-select form-select-sm" name="village" id="wVillage">
+          {% if weather.location.state in locations and weather.location.district in locations[weather.location.state] %}
+            {% for v in locations[weather.location.state][weather.location.district].keys() %}
+              <option value="{{ v }}" {% if v == weather.location.village %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="{{ weather.location.village }}" selected>{{ weather.location.village }}</option>
+          {% endif %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-danger btn-sm w-100 rounded-pill py-2 fw-semibold">
+          <i class="fa-solid fa-location-crosshairs me-1"></i> Update Farm Location
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CURRENT WEATHER HERO CARD -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 text-white overflow-hidden position-relative" style="background: linear-gradient(135deg, rgba(7, 43, 21, 0.88), rgba(15, 91, 42, 0.84)), url('{{ url_for('static', filename='images/weather_agro_banner.webp') }}') center/cover no-repeat; min-height: 220px;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">Live Weather Observation</span>
+        <h3 class="fw-bold mb-1">{{ weather.location.village }}, {{ weather.location.district }}</h3>
+        <p class="text-white-50 small mb-3">
+          <i class="fa-solid fa-map-pin me-1"></i> {{ weather.location.agro_climatic_zone }} | Lat: {{ weather.location.latitude }}, Lon: {{ weather.location.longitude }}
+        </p>
+        <div class="d-flex align-items-baseline gap-3">
+          <span class="display-3 fw-bold">{{ weather.current.temperature }}°C</span>
+          <span class="text-white-50 fs-5">Feels like {{ weather.current.apparent_temperature }}°C</span>
+        </div>
+        <p class="small text-white-50 mt-2 mb-0">Last updated: {{ weather.current.last_updated }}</p>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.1);">
+              <i class="fa-solid fa-droplet fs-4 text-info mb-1"></i>
+              <small class="d-block text-white-50">Humidity</small>
+              <h5 class="fw-bold mb-0">{{ weather.current.humidity }}%</h5>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.1);">
+              <i class="fa-solid fa-wind fs-4 text-warning mb-1"></i>
+              <small class="d-block text-white-50">Wind Speed</small>
+              <h5 class="fw-bold mb-0">{{ weather.current.wind_speed_kmh }} km/h</h5>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.1);">
+              <i class="fa-solid fa-cloud-showers-heavy fs-4 text-primary mb-1"></i>
+              <small class="d-block text-white-50">Precipitation</small>
+              <h5 class="fw-bold mb-0">{{ weather.current.precipitation_mm }} mm</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGRICULTURAL WEATHER ALERTS -->
+  {% for alert in weather.alerts %}
+    <div class="alert alert-{% if alert.severity == 'WARNING' %}danger{% elif alert.severity == 'ALERT' %}warning{% else %}success{% endif %} rounded-4 shadow-sm mb-4" role="alert">
+      <div class="d-flex align-items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation fs-3 mt-1"></i>
+        <div>
+          <h5 class="fw-bold mb-1">{{ alert.title }}</h5>
+          <p class="mb-0 small" style="line-height: 1.5;">{{ alert.message }}</p>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- 7-DAY DAILY AGRICULTURAL FORECAST -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-calendar-days text-success me-2"></i> 7-Day Agricultural Weather Outlook</h5>
+      <span class="badge bg-light text-dark border">Cumulative 7-Day Rain: <strong>{{ weather.total_7day_rainfall_mm }} mm</strong></span>
+    </div>
+
+    <div class="row g-3 text-center">
+      {% for f in weather.forecast_7day %}
+        <div class="col-md col-6">
+          <div class="p-3 rounded-3 border h-100 bg-light">
+            <span class="small fw-bold text-muted d-block">{{ f.day_name }}</span>
+            <small class="text-muted" style="font-size: 0.75rem;">{{ f.date.split(',')[1] }}</small>
+            <div class="my-2 fs-3">
+              <i class="fa-solid {{ f.icon }}"></i>
+            </div>
+            <strong class="d-block text-dark">{{ f.max_temp }}° / {{ f.min_temp }}°</strong>
+            <small class="text-primary d-block mt-1">🌧️ {{ f.rain_mm }} mm</small>
+            <span class="badge bg-secondary-subtle text-secondary rounded-pill mt-1" style="font-size: 0.7rem;">{{ f.rain_probability }}% prob</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- HISTORICAL AGRO-CLIMATIC NORMALS -->
+    <div class="col-lg-6">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white h-100">
+        <div class="mb-3 rounded-3 overflow-hidden border position-relative" style="height: 150px;">
+          <img src="{{ url_for('static', filename='images/weather_satellite_radar.webp') }}" alt="Satellite & Doppler Meteorological Radar" class="w-100 h-100 object-fit-cover" loading="lazy">
+          <span class="badge bg-dark-subtle text-dark border position-absolute bottom-0 start-0 m-2 px-2 py-1" style="backdrop-filter: blur(4px); font-size: 0.72rem;">
+            <i class="fa-solid fa-satellite-dish me-1 text-danger"></i> IMD Doppler Radar & INSAT-3DR Sync
+          </span>
+        </div>
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-chart-column text-primary me-2"></i> Historical Climate Normals (IMD 30-Year)</h5>
+        <p class="small mb-2"><strong>Agro-Climatic Zone:</strong> {{ weather.location.agro_climatic_zone }}</p>
+        <p class="small mb-2"><strong>Mean Annual Rainfall:</strong> <span class="badge bg-primary text-white">{{ weather.historical_normals.annual_rainfall_mm }} mm</span></p>
+        <p class="small mb-2"><strong>Monsoon Distribution:</strong> {{ weather.historical_normals.monsoons }}</p>
+        <p class="small mb-2"><strong>Annual Temperature Range:</strong> {{ weather.historical_normals.temp_range }}</p>
+        <p class="small mb-0"><strong>Seasonal Weather Pattern:</strong> {{ weather.historical_normals.seasonal_pattern }}</p>
+      </div>
+    </div>
+
+    <!-- GEMINI METEOROLOGY ADVISOR -->
+    <div class="col-lg-6">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="fs-4">🤖</span>
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">Gemini Weather Advisory</h5>
+            <small class="text-muted">Ask how current weather impacts your crops</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <textarea class="form-control form-control-sm" id="wAdvisorQuery" rows="3" placeholder="E.g., Should I spray fungicide on my tomato crop with the current humidity?"></textarea>
+        </div>
+
+        <button class="btn btn-danger btn-sm rounded-pill w-100 py-2 fw-semibold" onclick="askWeatherAI()">
+          <i class="fa-solid fa-paper-plane me-1"></i> Ask Meteorology Advisor
+        </button>
+
+        <div id="wAIResponse" class="p-3 rounded-3 border mt-3 d-none" style="background: #FEF2F2; font-size: 0.85rem; max-height: 250px; overflow-y: auto;">
+          <strong class="text-danger d-block mb-1">Agronomic Meteorology Advice:</strong>
+          <div id="wAIText" style="line-height: 1.6; white-space: pre-line;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function askWeatherAI() {
+  const query = document.getElementById('wAdvisorQuery').value.trim();
+  if (!query) {
+    alert("Please enter a question.");
+    return;
+  }
+  const resCard = document.getElementById('wAIResponse');
+  const resText = document.getElementById('wAIText');
+  resCard.classList.remove('d-none');
+  resText.innerHTML = "<em>Analyzing atmospheric conditions with Gemini 3.5...</em>";
+
+  try {
+    const resp = await fetch('/api/weather-monitoring/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: query,
+        weather_context: {
+          location: { district: "{{ weather.location.district }}" },
+          current: { temperature: {{ weather.current.temperature }}, humidity: {{ weather.current.humidity }} },
+          total_7day_rainfall_mm: {{ weather.total_7day_rainfall_mm }}
+        }
+      })
+    });
+    const d = await resp.json();
+    resText.textContent = d.answer;
+  } catch (err) {
+    resText.textContent = "Unable to connect to meteorology advisor right now.";
+  }
+}
+</script>
+{% endblock %}

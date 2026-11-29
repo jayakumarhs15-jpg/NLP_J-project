@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- 1. GREETING HERO -->
+  <div class="p-4 p-md-5 rounded-4 mb-4 text-white position-relative overflow-hidden shadow-lg" 
+       style="background: linear-gradient(135deg, var(--c-forest-dark) 0%, var(--c-forest-mid) 100%); border: 1px solid rgba(139,197,63,0.3);">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2">Farmer Dashboard • English v2</span>
+        <h1 class="mb-2" style="font-size:clamp(32px, 3.5vw, 44px);">
+          Good morning, {{ farmer.name if farmer else 'Muthuvel Ramasamy' }}! 🌾
+        </h1>
+        <p class="mb-0 text-white-50" style="font-size: 19px;">
+          📍 {{ farmer.village if farmer else 'Pollachi' }}, {{ farmer.district if farmer else 'Coimbatore' }}, {{ farmer.state if farmer else 'Tamil Nadu' }} • 
+          🌱 Crops: <strong>{{ farmer.main_crops if farmer else 'Tomato, Coconut' }}</strong> ({{ farmer.farm_area_acres if farmer else 4.5 }} Acres)
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        <button id="voiceDashBtn" class="btn btn-pill-gold">
+          🎙️ Speak Question
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. WEATHER HERO CARD -->
+  <div class="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden" 
+       style="background: linear-gradient(135deg, #103b22, #1b6339); color:#fff; border-left: 6px solid var(--c-lime) !important;">
+    <div class="card-body p-4">
+      <div class="row align-items-center g-4">
+        <div class="col-md-3 text-center border-end border-success">
+          <div style="font-size: 48px;">🌤️</div>
+          <h2 class="text-white mb-0 fw-bold">{{ weather.temperature }}°C</h2>
+          <div class="small text-white-50">{{ weather.description }}</div>
+        </div>
+        <div class="col-md-5">
+          <div class="row g-2 text-center text-md-start">
+            <div class="col-4">
+              <span class="small text-white-50">Humidity</span>
+              <div class="fw-bold fs-5">{{ weather.humidity }}%</div>
+            </div>
+            <div class="col-4">
+              <span class="small text-white-50">Rain Chance</span>
+              <div class="fw-bold fs-5 text-warning">{{ weather.precipitation_mm }} mm</div>
+            </div>
+            <div class="col-4">
+              <span class="small text-white-50">Wind Speed</span>
+              <div class="fw-bold fs-5">{{ weather.wind_speed_kmh }} km/h</div>
+            </div>
+          </div>
+          <div class="mt-2 small text-white-50">
+            📍 {{ weather.location }} • Updated: {{ weather.last_updated }}
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-3" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);">
+            <div class="small fw-bold text-warning mb-1">🌾 TODAY'S FARMING TIP</div>
+            <div class="small" style="line-height:1.4;">{{ weather.farming_tip }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TODAY'S PRIORITY CARD (FROM INTELLIGENCE ENGINE) -->
+  {% if intelligence and intelligence.top_priority %}
+  <div class="card border-0 rounded-4 shadow-sm mb-4" style="background: #FFF8E1; border-left: 6px solid var(--c-gold) !important;">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fs-4">🚨</span>
+          <h4 class="mb-0 text-dark fw-bold">Today's Priority: {{ intelligence.top_priority.title }}</h4>
+        </div>
+        <span class="badge bg-danger rounded-pill px-3 py-2 fw-bold">Urgency: {{ intelligence.top_priority.urgency_badge }}</span>
+      </div>
+      <p class="text-dark mb-3" style="font-size:17px;">
+        <strong>Recommended Action:</strong> {{ intelligence.top_priority.recommended_action }}
+      </p>
+      <div class="p-2 px-3 rounded-3 bg-white border small text-muted mb-3">
+        <strong>Cross-Module Evidence:</strong> {{ intelligence.top_priority.conflict_or_dependency }}
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ intelligence.top_priority.action_route }}" class="btn btn-sm btn-success rounded-pill px-4 fw-bold">
+          Resolve in Module →
+        </a>
+        <a href="{{ url_for('views.intelligence_page') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+          View All Ranked Actions ({{ intelligence.total_active_alerts }})
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 4. QUICK ACTIONS ROW -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-3 col-6">
+      <button class="btn btn-white w-100 p-3 rounded-4 shadow-sm border text-start d-flex align-items-center gap-3 bg-white" 
+              onclick="window.smartFarmChat.togglePanel()">
+        <span class="fs-2">🤖</span>
+        <div>
+          <div class="fw-bold">Ask AI Advisor</div>
+          <div class="small text-muted">Instant crop answers</div>
+        </div>
+      </button>
+    </div>
+    <div class="col-md-3 col-6">
+      <button class="btn btn-white w-100 p-3 rounded-4 shadow-sm border text-start d-flex align-items-center gap-3 bg-white" 
+              onclick="window.smartFarmVoice.openVoiceModal()">
+        <span class="fs-2">🎙️</span>
+        <div>
+          <div class="fw-bold">Speak Command</div>
+          <div class="small text-muted">Hands-free voice</div>
+        </div>
+      </button>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('views.service_crop_loss') }}" class="btn btn-white w-100 p-3 rounded-4 shadow-sm border text-start d-flex align-items-center gap-3 bg-white text-dark">
+        <span class="fs-2">📷</span>
+        <div>
+          <div class="fw-bold">Inspect Leaf Photo</div>
+          <div class="small text-muted">Crop loss camera</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('views.intelligence_page') }}" class="btn btn-white w-100 p-3 rounded-4 shadow-sm border text-start d-flex align-items-center gap-3 bg-white text-dark">
+        <span class="fs-2">📊</span>
+        <div>
+          <div class="fw-bold">Action Reports</div>
+          <div class="small text-muted">Prioritized plan</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 5. "WHAT AGRICULTURAL SERVICE DO YOU NEED TODAY?" (8 IMAGE CARDS) -->
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">What Agricultural Service Do You Need Today?</h2>
+        <p class="text-muted mb-0">Select a working module to inspect, calculate, or schedule farm operations.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- 1. Crop Loss -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_crop_loss.webp') }}" alt="Crop Loss">
+            <div class="service-card-badge">🔍</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Crop Loss Intelligence</h4>
+              <p class="service-card-desc">Visual leaf damage estimation, missing evidence verification, and PDF report export.</p>
+            </div>
+            <a href="{{ url_for('views.service_crop_loss') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Labour -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_labour.webp') }}" alt="Labour">
+            <div class="service-card-badge">👥</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Labour Coordination</h4>
+              <p class="service-card-desc">Worker matching algorithm, task scheduling, travel distance, and multi-farm pooling.</p>
+            </div>
+            <a href="{{ url_for('views.service_labour') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Storage -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_storage.webp') }}" alt="Storage">
+            <div class="service-card-badge">🏬</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Storage Quality</h4>
+              <p class="service-card-desc">Crop-specific temperature & humidity limits, cumulative exposure, and safe storage days.</p>
+            </div>
+            <a href="{{ url_for('views.service_storage') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Inputs -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_inputs.webp') }}" alt="Inputs">
+            <div class="service-card-badge">🧪</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Input Authenticity</h4>
+              <p class="service-card-desc">Batch verification, expiry alerts, and documented chemical tank-mix incompatibility checks.</p>
+            </div>
+            <a href="{{ url_for('views.service_inputs') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Waste -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_waste.webp') }}" alt="Waste">
+            <div class="service-card-badge">♻️</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Farm Waste-to-Value</h4>
+              <p class="service-card-desc">Multi-criteria decision engine for composting, vermicompost, mulching, and biochar.</p>
+            </div>
+            <a href="{{ url_for('views.service_waste') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Equipment -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_equipment.webp') }}" alt="Equipment">
+            <div class="service-card-badge">🚜</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Equipment Reliability</h4>
+              <p class="service-card-desc">Vibration & operating temperature anomaly detection and breakdown risk predictions.</p>
+            </div>
+            <a href="{{ url_for('views.service_equipment') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Logistics -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_logistics.webp') }}" alt="Logistics">
+            <div class="service-card-badge">🚚</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Smart Farm Logistics</h4>
+              <p class="service-card-desc">Perishability-aware vehicle dispatch, cooperative cost-sharing, and baseline savings.</p>
+            </div>
+            <a href="{{ url_for('views.service_logistics') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Water Quality -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card">
+          <div class="service-card-img-wrap">
+            <img src="{{ url_for('static', filename='images/service_water_quality.webp') }}" alt="Water Quality">
+            <div class="service-card-badge">💧</div>
+          </div>
+          <div class="service-card-body">
+            <div>
+              <h4 class="service-card-title">Water Quality</h4>
+              <p class="service-card-desc">Borewell and canal pH, electrical conductivity salinity screening, and crop stress notes.</p>
+            </div>
+            <a href="{{ url_for('views.service_water_quality') }}" class="btn btn-outline-success rounded-pill w-100 fw-bold">Open Service →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. ALERTS STRIP (COLOR CODED) -->
+  <div class="card border-0 rounded-4 shadow-sm mb-5 p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0 fw-bold">Active Farm Notifications</h4>
+      <a href="{{ url_for('views.notifications_page') }}" class="small text-success fw-bold">View All Alerts →</a>
+    </div>
+    <div class="d-flex flex-column gap-2">
+      {% for a in alerts %}
+      <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" 
+           style="background: {% if a.severity == 'high' %}#FFEBEE{% elif a.severity == 'medium' %}#FFF8E1{% else %}#E8F5E9{% endif %}; border-left: 4px solid {% if a.severity == 'high' %}#D32F2F{% elif a.severity == 'medium' %}#FFA000{% else %}#388E3C{% endif %};">
+        <div>
+          <div class="fw-bold">{{ a.title }}</div>
+          <div class="small text-muted">{{ a.message }}</div>
+        </div>
+        <span class="badge bg-secondary rounded-pill">{{ a.created_at[:10] if a.created_at else 'Today' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{
+  "module": "inputs",
+  "total_records": 3200,
+  "total_columns": 17,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "input_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "INP-2026-00001": 1,
+        "INP-2026-00002": 1,
+        "INP-2026-00003": 1,
+        "INP-2026-00004": 1,
+        "INP-2026-00005": 1
+      }
+    },
+    "product_name": {
+      "dtype": "str",
+      "unique_values": 6,
+      "missing_values": 0,
+      "top_categories": {
+        "Synthetic Unlabeled Crop Tonic": 556,
+        "Mancozeb 75% WP": 550,
+        "Urea (Prilled 46% N)": 531,
+        "DAP (Di-Ammonium Phosphate)": 530,
+        "Pseudomonas fluorescens 1% WP": 529
+      }
+    },
+    "input_category": {
+      "dtype": "str",
+      "unique_values": 5,
+      "missing_values": 0,
+      "top_categories": {
+        "Chemical Fertilizer": 1061,
+        "Growth Booster": 556,
+        "Chemical Fungicide": 550,
+        "Bio-Fungicide": 529,
+        "Bio-Pesticide": 504
+      }
+    },
+    "manufacturer": {
+      "dtype": "str",
+      "unique_values": 6,
+      "missing_values": 0,
+      "top_categories": {
+        "Unregistered Local Vendor": 556,
+        "Indofil Industries": 550,
+        "IFFCO Corp": 531,
+        "Coromandel International": 530,
+        "TNAU Bio-Control Lab": 529
+      }
+    },
+    "product_type": {
+      "dtype": "str",
+      "unique_values": 6,
+      "missing_values": 0,
+      "top_categories": {
+        "Unknown Hormonal Mix": 556,
+        "Mancozeb 75%": 550,
+        "Nitrogen 46%": 531,
+        "18% N, 46% P2O5": 530,
+        "Bacteria 1x10^8 CFU": 529
+      }
+    },
+    "batch_number": {
+      "dtype": "str",
+      "unique_values": 3145,
+      "missing_values": 0,
+      "top_categories": {
+        "SYN-BN-66482": 2,
+        "SYN-BN-62812": 2,
+        "SYN-BN-94951": 2,
+        "SYN-BN-28547": 2,
+        "SYN-BN-32095": 2
+      }
+    },
+    "manufacturing_date": {
+      "dtype": "str",
+      "unique_values": 301,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-09-08": 19,
+        "2025-09-05": 19,
+        "2025-08-08": 18,
+        "2025-10-14": 18,
+        "2025-02-11": 18
+      }
+    },
+    "expiry_date": {
+      "dtype": "str",
+      "unique_values": 301,
+      "missing_values": 0,
+      "top_categories": {
+        "2027-09-08": 19,
+        "2027-09-05": 19,
+        "2027-08-08": 18,
+        "2027-10-14": 18,
+        "2027-02-11": 18
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Sugarcane": 315,
+        "Groundnut": 303,
+        "Cotton": 299,
+        "Onion": 298,
+        "Paddy": 293
+      }
+    },
+    "crop_growth_stage": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Vegetative": 854,
+        "Fruiting": 787,
+        "Flowering": 780,
+        "Basal": 779
+      }
+    },
+    "application_date": {
+      "dtype": "str",
+      "unique_values": 434,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-10-13": 21,
+        "2025-10-09": 20,
+        "2025-11-23": 18,
+        "2025-09-14": 17,
+        "2025-09-15": 16
+      }
+    },
+    "application_quantity": {
+      "dtype": "float64",
+      "unique_values": 2160,
+      "missing_values": 0,
+      "min": 1.0,
+      "max": 39.99,
+      "mean": 20.21
+    },
+    "application_unit": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "ml/L water": 837,
+        "g/L water": 806,
+        "kg/acre": 787,
+        "litres/acre": 770
+      }
+    },
+    "compatibility_status": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Compatible": 2644,
+        "Unverified / Unknown Safety": 556
+      }
+    },
+    "verification_status": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Verified": 2644,
+        "Unverified": 556
+      }
+    },
+    "safety_warning": {
+      "dtype": "str",
+      "unique_values": 2,
+      "missing_values": 0,
+      "top_categories": {
+        "Standard safety gloves and mask advised.": 2644,
+        "CAUTION: Unverified chemical composition.": 556
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

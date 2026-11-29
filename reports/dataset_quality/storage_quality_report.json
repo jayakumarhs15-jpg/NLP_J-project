@@ -1,0 +1,172 @@
+{
+  "module": "storage",
+  "total_records": 3200,
+  "total_columns": 16,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "batch_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "STR-2026-00001": 1,
+        "STR-2026-00002": 1,
+        "STR-2026-00003": 1,
+        "STR-2026-00004": 1,
+        "STR-2026-00005": 1
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Onion": 311,
+        "Turmeric": 311,
+        "Groundnut": 304,
+        "Brinjal": 304,
+        "Tomato": 295
+      }
+    },
+    "crop_variety": {
+      "dtype": "str",
+      "unique_values": 35,
+      "missing_values": 0,
+      "top_categories": {
+        "PKM-1": 156,
+        "BSR-2": 118,
+        "Demon F1": 114,
+        "Bhima Super": 106,
+        "CO-86032": 104
+      }
+    },
+    "harvest_date": {
+      "dtype": "str",
+      "unique_values": 361,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-09-14": 18,
+        "2025-03-29": 18,
+        "2025-11-28": 17,
+        "2025-12-27": 17,
+        "2025-02-15": 16
+      }
+    },
+    "storage_date": {
+      "dtype": "str",
+      "unique_values": 361,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-07-25": 20,
+        "2025-09-28": 19,
+        "2025-09-08": 16,
+        "2025-03-31": 16,
+        "2025-03-11": 16
+      }
+    },
+    "quantity_kg": {
+      "dtype": "float64",
+      "unique_values": 3105,
+      "missing_values": 0,
+      "min": 200.9,
+      "max": 6000.0,
+      "mean": 3062.95
+    },
+    "storage_type": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Cold Storage Room": 815,
+        "Ambient Farm Shed": 810,
+        "Zero-Energy Cool Chamber": 800,
+        "Covered Grain Warehouse": 775
+      }
+    },
+    "temperature_c": {
+      "dtype": "float64",
+      "unique_values": 222,
+      "missing_values": 0,
+      "min": 4.0,
+      "max": 38.0,
+      "mean": 25.07
+    },
+    "humidity_percentage": {
+      "dtype": "float64",
+      "unique_values": 497,
+      "missing_values": 0,
+      "min": 45.0,
+      "max": 95.0,
+      "mean": 71.78
+    },
+    "storage_duration_days": {
+      "dtype": "int64",
+      "unique_values": 40,
+      "missing_values": 0,
+      "min": 1.0,
+      "max": 40.0,
+      "mean": 20.16
+    },
+    "environmental_exposure": {
+      "dtype": "float64",
+      "unique_values": 2616,
+      "missing_values": 0,
+      "min": 0.39,
+      "max": 123.73,
+      "mean": 34.25
+    },
+    "observed_quality": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Fresh": 2455,
+        "Deteriorating": 678,
+        "Mild Softening": 67
+      }
+    },
+    "deterioration_level": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Low": 2455,
+        "Severe": 678,
+        "Moderate": 67
+      }
+    },
+    "spoilage_risk": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Low": 2428,
+        "Critical": 656,
+        "Medium": 58,
+        "High": 58
+      }
+    },
+    "estimated_remaining_storage_days": {
+      "dtype": "int64",
+      "unique_values": 94,
+      "missing_values": 0,
+      "min": 0.0,
+      "max": 149.0,
+      "mean": 81.72
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

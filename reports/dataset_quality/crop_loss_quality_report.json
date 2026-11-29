@@ -1,0 +1,192 @@
+{
+  "module": "crop_loss",
+  "total_records": 3200,
+  "total_columns": 17,
+  "duplicate_rows": 0,
+  "missing_summary": {},
+  "columns": {
+    "damage_id": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "DAM-2026-00001": 1,
+        "DAM-2026-00002": 1,
+        "DAM-2026-00003": 1,
+        "DAM-2026-00004": 1,
+        "DAM-2026-00005": 1
+      }
+    },
+    "crop_name": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Maize": 318,
+        "Sugarcane": 306,
+        "Banana": 301,
+        "Brinjal": 295,
+        "Chilli": 293
+      }
+    },
+    "crop_variety": {
+      "dtype": "str",
+      "unique_values": 35,
+      "missing_values": 0,
+      "top_categories": {
+        "PKM-1": 162,
+        "VRI-2": 112,
+        "CO-H(M)-8": 111,
+        "NK-6240": 110,
+        "Bunny Bt": 110
+      }
+    },
+    "crop_growth_stage": {
+      "dtype": "str",
+      "unique_values": 5,
+      "missing_values": 0,
+      "top_categories": {
+        "Maturity / Pre-Harvest": 666,
+        "Vegetative Stage": 653,
+        "Flowering Stage": 636,
+        "Fruiting / Grain Filling": 627,
+        "Seedling / Nursery": 618
+      }
+    },
+    "damage_type": {
+      "dtype": "str",
+      "unique_values": 10,
+      "missing_values": 0,
+      "top_categories": {
+        "Bacterial Leaf Blight (Xanthomonas)": 345,
+        "Late Blight (Phytophthora infestans)": 341,
+        "Stem Borer Damage": 338,
+        "Fall Armyworm Infestation": 322,
+        "Aphid & Whitefly Vector Attack": 321
+      }
+    },
+    "affected_area_sqm": {
+      "dtype": "float64",
+      "unique_values": 3133,
+      "missing_values": 0,
+      "min": 27.6,
+      "max": 18805.7,
+      "mean": 3861.61
+    },
+    "total_farm_area_sqm": {
+      "dtype": "float64",
+      "unique_values": 3177,
+      "missing_values": 0,
+      "min": 2007.9,
+      "max": 24990.9,
+      "mean": 13413.89
+    },
+    "damage_percentage": {
+      "dtype": "float64",
+      "unique_values": 2430,
+      "missing_values": 0,
+      "min": 0.54,
+      "max": 81.97,
+      "mean": 28.77
+    },
+    "observed_symptoms": {
+      "dtype": "str",
+      "unique_values": 11,
+      "missing_values": 0,
+      "top_categories": {
+        "Visible foliar lesions, leaf margins yellowing, necrosis observed under Maize.": 318,
+        "Visible foliar lesions, leaf margins yellowing, necrosis observed under Sugarcane.": 306,
+        "Visible foliar lesions, leaf margins yellowing, necrosis observed under Banana.": 301,
+        "Visible foliar lesions, leaf margins yellowing, necrosis observed under Brinjal.": 295,
+        "Visible foliar lesions, leaf margins yellowing, necrosis observed under Chilli.": 293
+      }
+    },
+    "weather_conditions": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "Moderate rain, 27C": 1090,
+        "Humid 85%, 29C": 1072,
+        "Dry warm spell 35C": 1038
+      }
+    },
+    "observation_date": {
+      "dtype": "str",
+      "unique_values": 401,
+      "missing_values": 0,
+      "top_categories": {
+        "2025-05-23": 18,
+        "2025-02-26": 16,
+        "2026-01-26": 15,
+        "2026-01-12": 15,
+        "2025-06-09": 15
+      }
+    },
+    "previous_damage_status": {
+      "dtype": "str",
+      "unique_values": 3,
+      "missing_values": 0,
+      "top_categories": {
+        "First Occurrence": 1096,
+        "Under Treatment": 1082,
+        "Recurring": 1022
+      }
+    },
+    "image_reference": {
+      "dtype": "str",
+      "unique_values": 3200,
+      "missing_values": 0,
+      "top_categories": {
+        "img_onion_0001.jpg": 1,
+        "img_chilli_0002.jpg": 1,
+        "img_tomato_0003.jpg": 1,
+        "img_sugarcane_0004.jpg": 1,
+        "img_maize_0005.jpg": 1
+      }
+    },
+    "evidence_completeness": {
+      "dtype": "float64",
+      "unique_values": 29,
+      "missing_values": 0,
+      "min": 0.7,
+      "max": 0.98,
+      "mean": 0.84
+    },
+    "estimated_loss_category": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Moderate Loss ($120 - $400)": 1476,
+        "Severe Loss ($400 - $900)": 926,
+        "Mild Loss (< $120)": 685,
+        "Catastrophic Loss (> $900)": 113
+      }
+    },
+    "risk_level": {
+      "dtype": "str",
+      "unique_values": 4,
+      "missing_values": 0,
+      "top_categories": {
+        "Medium": 1476,
+        "High": 926,
+        "Low": 685,
+        "Critical": 113
+      }
+    },
+    "data_source": {
+      "dtype": "str",
+      "unique_values": 1,
+      "missing_values": 0,
+      "top_categories": {
+        "synthetic": 3200
+      }
+    }
+  },
+  "data_split_recommendation": {
+    "train_count": 2240,
+    "validation_count": 480,
+    "test_count": 480
+  }
+}

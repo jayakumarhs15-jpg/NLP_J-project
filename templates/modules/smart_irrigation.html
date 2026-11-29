@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Irrigation and Water Management – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Smart Irrigation</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-droplet text-info me-2"></i> Smart Irrigation & Water Management</h2>
+      <p class="text-muted small mb-0">FAO-56 Penman-Monteith crop evapotranspiration, net volumetric water scheduling, and IoT controller architecture.</p>
+    </div>
+    <div>
+      <span class="badge bg-info-subtle text-info border border-info px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-wifi me-1"></i> ESP32 IoT Architecture Ready
+      </span>
+    </div>
+  </div>
+
+  <!-- Smart Irrigation Hero Banner -->
+  <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm" style="max-height: 180px; position: relative;">
+    <img src="{{ url_for('static', filename='images/irrigation_drip_field.webp') }}" alt="Precision Drip Irrigation System" style="width: 100%; height: 180px; object-fit: cover; object-position: center 50%;">
+    <div class="card-img-overlay d-flex align-items-center" style="background: linear-gradient(90deg, rgba(12, 74, 110, 0.88) 0%, rgba(2, 132, 199, 0.65) 60%, rgba(0,0,0,0.15) 100%);">
+      <div class="text-white px-3">
+        <h4 class="fw-bold mb-1"><i class="fa-solid fa-droplet text-warning me-2"></i> FAO-56 Penman-Monteith Evapotranspiration & Precision Scheduling</h4>
+        <p class="mb-0 text-white-50 small">Calculate volumetric crop water requirements, avoid root stress, and conserve up to 50% groundwater versus conventional flooding.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- INPUT FORM & CALCULATOR -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-faucet-drip text-info me-2"></i> Crop & Irrigation Inputs</h5>
+        </div>
+        <div class="card-body p-4">
+          <form id="irrigationForm">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Select Crop</label>
+                <select class="form-select form-select-sm" id="irrCrop">
+                  <option value="rice" selected>Paddy / Rice</option>
+                  <option value="tomato">Tomato</option>
+                  <option value="maize">Maize / Corn</option>
+                  <option value="cotton">Cotton</option>
+                  <option value="sugarcane">Sugarcane</option>
+                  <option value="groundnut">Groundnut</option>
+                  <option value="banana">Banana</option>
+                  <option value="chilli">Chilli</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Growth Stage</label>
+                <select class="form-select form-select-sm" id="irrStage">
+                  <option value="Vegetative" selected>Vegetative</option>
+                  <option value="Flowering">Flowering</option>
+                  <option value="Fruit Development">Fruit Development / Grain</option>
+                  <option value="Maturity">Maturity</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Soil Type</label>
+                <select class="form-select form-select-sm" id="irrSoil">
+                  <option value="clay_loam" selected>Clay Loam</option>
+                  <option value="red_loamy">Red Loamy</option>
+                  <option value="black_cotton">Black Cotton</option>
+                  <option value="sandy_loam">Sandy Loam</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Field Area (Acres)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="irrArea" value="{{ farmer.farm_area_acres if farmer and farmer.farm_area_acres else 2.5 }}" min="0.1" max="100">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Soil Moisture (%)</label>
+                <input type="number" class="form-control form-control-sm" id="irrMoisture" value="32" min="5" max="80">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Rain Forecast (mm)</label>
+                <input type="number" step="0.5" class="form-control form-control-sm" id="irrRain" value="0.0" min="0">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Irrigation Method</label>
+                <select class="form-select form-select-sm" id="irrMethod">
+                  <option value="drip" selected>Drip (90% Eff.)</option>
+                  <option value="sprinkler">Sprinkler (75% Eff.)</option>
+                  <option value="furrow">Furrow (60% Eff.)</option>
+                  <option value="flood">Flood (45% Eff.)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Pump Power (HP)</label>
+                <input type="number" step="0.5" class="form-control form-control-sm" id="irrPumpHP" value="5.0" min="1" max="25">
+              </div>
+              <div class="col-12 mt-2">
+                <label class="form-label small fw-bold">Water Source</label>
+                <select class="form-select form-select-sm" id="irrSource">
+                  <option value="Borewell" selected>Agricultural Borewell</option>
+                  <option value="Open Well">Open Farm Well</option>
+                  <option value="Canal">Irrigation Canal</option>
+                  <option value="Farm Pond">Rainwater Farm Pond</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-info text-white w-100 rounded-pill py-2 fw-bold" id="btnCalculateIrrigation">
+              <i class="fa-solid fa-calculator me-2"></i> Calculate Water Requirement
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- IOT HARDWARE STATUS & SIMULATION CARD -->
+      <div class="card border-0 rounded-4 shadow-sm mt-4 bg-white">
+        <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-microchip text-primary me-2"></i> ESP32 IoT Pump Controller</h6>
+          <span class="badge bg-secondary rounded-pill" id="hwBadge">SIMULATION MODE</span>
+        </div>
+        <div class="card-body p-3">
+          <img src="{{ url_for('static', filename='images/irrigation_iot_sensor.webp') }}" class="img-fluid rounded-3 mb-3 border shadow-sm" style="width: 100%; max-height: 140px; object-fit: cover;" alt="ESP32 IoT Soil Moisture Probe Sensor">
+          <!-- Mandatory Hardware Safeguard Alert -->
+          <div class="alert alert-warning p-2 small mb-3 rounded-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            <strong>Hardware Safeguard Notice:</strong> Physical pump relays are not currently detected. The controls below operate purely as an interactive <strong>simulated demonstration</strong>. No real pump is operating.
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded border mb-3">
+            <div>
+              <small class="text-muted d-block">Node Identifier:</small>
+              <strong class="text-dark small">ESP32-SMARTFARM-NODE-01</strong>
+            </div>
+            <div>
+              <small class="text-muted d-block">Simulated Status:</small>
+              <span class="badge bg-dark text-white" id="pumpStatusLabel">OFF</span>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-success rounded-pill w-50 py-2 fw-semibold" onclick="sendPumpCommand('START')">
+              <i class="fa-solid fa-play me-1"></i> Start Simulation
+            </button>
+            <button class="btn btn-sm btn-danger rounded-pill w-50 py-2 fw-semibold" onclick="sendPumpCommand('STOP')">
+              <i class="fa-solid fa-stop me-1"></i> Stop Simulation
+            </button>
+          </div>
+          <p id="pumpFeedback" class="small text-muted mt-2 mb-0" style="font-size: 0.78rem;"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULATED IRRIGATION SCHEDULE & RESULTS -->
+    <div class="col-lg-7">
+      <div id="irrLoading" class="text-center py-5 d-none">
+        <div class="spinner-border text-info" role="status"></div>
+        <p class="text-muted mt-2 fw-semibold">Calculating FAO-56 Penman-Monteith Evapotranspiration...</p>
+      </div>
+
+      <div id="irrResults">
+        <!-- Main Metrics Hero Card -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 text-white" style="background: linear-gradient(135deg, #0C4A6E, #0284C7);">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-1" id="resPriority">HIGH PRIORITY</span>
+              <h4 class="fw-bold mb-0" id="resScheduleTitle">Recommended: Tomorrow Early Morning (05:30 AM)</h4>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark px-3 py-2 rounded-pill fs-6" id="resRuntime">Runtime: 1h 45m</span>
+            </div>
+          </div>
+
+          <div class="row g-2 text-center pt-3 border-top border-info">
+            <div class="col-4">
+              <small class="text-white-50">Crop ETc</small>
+              <h5 class="fw-bold mb-0" id="resETc">5.4 mm/day</h5>
+            </div>
+            <div class="col-4">
+              <small class="text-white-50">Gross Water Req.</small>
+              <h5 class="fw-bold mb-0" id="resGrossVolume">24,280 Litres</h5>
+            </div>
+            <div class="col-4">
+              <small class="text-white-50">Water Saved vs Flood</small>
+              <h5 class="fw-bold mb-0 text-warning" id="resWaterSaved">24,200 L (50%)</h5>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Details Grid -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 rounded-4 shadow-sm p-3 bg-white h-100">
+              <h6 class="fw-bold text-dark border-bottom pb-2 mb-2"><i class="fa-solid fa-water text-primary me-2"></i> Soil & Moisture Status</h6>
+              <p class="small mb-1"><strong>Current Soil Moisture:</strong> <span id="resCurrentMoisture">32%</span></p>
+              <p class="small mb-1"><strong>Critical Moisture Threshold:</strong> <span id="resCriticalMoisture">35%</span></p>
+              <p class="small mb-1"><strong>Moisture Stress:</strong> <span id="resStressStatus" class="badge bg-danger">Stress Detected</span></p>
+              <p class="small mb-0"><strong>Effective Rain Deduction:</strong> <span id="resPeff">0.0 mm</span></p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 rounded-4 shadow-sm p-3 bg-white h-100">
+              <h6 class="fw-bold text-dark border-bottom pb-2 mb-2"><i class="fa-solid fa-bolt text-warning me-2"></i> Pump Delivery Specs</h6>
+              <p class="small mb-1"><strong>Pump Power:</strong> <span id="resPumpHP">5.0 HP</span></p>
+              <p class="small mb-1"><strong>Discharge Flow Rate:</strong> <span id="resFlowLPM">475 Litres/min</span></p>
+              <p class="small mb-1"><strong>Irrigation Method:</strong> <span id="resMethod">Drip Irrigation (90% eff.)</span></p>
+              <p class="small mb-0"><strong>Water Source:</strong> <span id="resSource">Agricultural Borewell</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Water Consumption History -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+          <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i> Recent 7-Day Water Consumption History</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Method</th>
+                  <th>Volume (Litres)</th>
+                  <th>Pump Runtime</th>
+                  <th>Water Saved (vs Flood)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for h in history %}
+                  <tr>
+                    <td class="fw-bold">{{ h.date }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ h.method }}</span></td>
+                    <td>{{ "{:,}".format(h.volume_l) if h.volume_l else h.volume_l }} L</td>
+                    <td>{{ h.duration_m }} mins</td>
+                    <td class="text-success fw-semibold">+{{ "{:,}".format(h.saved_l) if h.saved_l else h.saved_l }} L</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('irrigationForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const payload = {
+    crop: document.getElementById('irrCrop').value,
+    growth_stage: document.getElementById('irrStage').value,
+    soil_type: document.getElementById('irrSoil').value,
+    field_area_acres: document.getElementById('irrArea').value,
+    moisture: document.getElementById('irrMoisture').value,
+    rainfall_forecast_mm: document.getElementById('irrRain').value,
+    irrigation_method: document.getElementById('irrMethod').value,
+    pump_hp: document.getElementById('irrPumpHP').value,
+    water_source: document.getElementById('irrSource').value
+  };
+
+  const loadEl = document.getElementById('irrLoading');
+  const resEl = document.getElementById('irrResults');
+  loadEl.classList.remove('d-none');
+  resEl.classList.add('d-none');
+
+  try {
+    const resp = await fetch('/api/smart-irrigation/calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await resp.json();
+    
+    // Update DOM
+    document.getElementById('resScheduleTitle').textContent = `Recommended: ${d.next_irrigation}`;
+    document.getElementById('resRuntime').textContent = `Runtime: ${d.runtime_formatted}`;
+    document.getElementById('resPriority').textContent = `${d.schedule_priority} PRIORITY`;
+    document.getElementById('resETc').textContent = `${d.etc_mm_day} mm/day`;
+    document.getElementById('resGrossVolume').textContent = `${d.gross_volume_litres.toLocaleString()} Litres`;
+    document.getElementById('resWaterSaved').textContent = `${d.water_saved_litres.toLocaleString()} L (${d.water_saving_pct}%)`;
+
+    document.getElementById('resCurrentMoisture').textContent = `${d.current_moisture_pct}%`;
+    document.getElementById('resCriticalMoisture').textContent = `${d.critical_moisture_pct}%`;
+    document.getElementById('resStressStatus').textContent = d.is_moisture_stressed ? 'Moisture Deficit Detected' : 'Adequate Moisture';
+    document.getElementById('resStressStatus').className = d.is_moisture_stressed ? 'badge bg-danger' : 'badge bg-success';
+    document.getElementById('resPeff').textContent = `${d.effective_rainfall_mm} mm`;
+
+    document.getElementById('resPumpHP').textContent = `${d.pump_hp} HP`;
+    document.getElementById('resFlowLPM').textContent = `${d.pump_flow_lpm} LPM`;
+    document.getElementById('resMethod').textContent = `${d.irrigation_method} (${d.system_efficiency_pct}% eff.)`;
+    document.getElementById('resSource').textContent = d.water_source;
+  } catch (err) {
+    alert("Error calculating irrigation water requirement.");
+  } finally {
+    loadEl.classList.add('d-none');
+    resEl.classList.remove('d-none');
+  }
+});
+
+async function sendPumpCommand(cmd) {
+  const feedback = document.getElementById('pumpFeedback');
+  const statusLabel = document.getElementById('pumpStatusLabel');
+  feedback.textContent = "Transmitting simulated command to node...";
+
+  try {
+    const resp = await fetch('/api/smart-irrigation/pump-toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command: cmd, runtime_minutes: 30 })
+    });
+    const data = await resp.json();
+    statusLabel.textContent = data.pump_state;
+    statusLabel.className = (cmd === 'START') ? 'badge bg-success' : 'badge bg-dark text-white';
+    feedback.textContent = data.message;
+  } catch (err) {
+    feedback.textContent = "Error communicating with controller simulation.";
+  }
+}
+</script>
+{% endblock %}

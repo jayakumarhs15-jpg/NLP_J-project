@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}Loan & Income Relief (KCC & PM-KISAN) – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('benefits.tracking') }}" class="text-success text-decoration-none">Farmer Benefits</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Loan & Income Relief</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);">
+        <i class="fa-solid fa-coins text-warning me-2"></i> Agricultural Loan & Direct Income Relief
+      </h2>
+      <p class="text-muted small mb-0">Two distinct support pathways: Kisan Credit Card (KCC) debt restructuring & PM-KISAN annual income assistance.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('benefits.tracking') }}" class="btn btn-success btn-sm rounded-pill px-3 py-2" style="background:#15803D;">
+        <i class="fa-solid fa-list-check me-1"></i> Track Relief Applications
+      </a>
+    </div>
+  </div>
+
+  <!-- TWO DISTINCT SERVICES NAV TABS -->
+  <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-4 bg-white shadow-sm border" id="reliefTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-4 py-3 fw-bold {% if active_sub != 'pmkisan' %}active{% endif %}" id="kcc-tab" data-bs-toggle="pill" data-bs-target="#kccPane" type="button" role="tab">
+        <i class="fa-solid fa-credit-card me-2"></i> 1. Kisan Credit Card (KCC) Loan Relief & Restructuring
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-4 py-3 fw-bold {% if active_sub == 'pmkisan' %}active{% endif %}" id="pmkisan-tab" data-bs-toggle="pill" data-bs-target="#pmkisanPane" type="button" role="tab">
+        <i class="fa-solid fa-hand-holding-dollar me-2"></i> 2. PM-KISAN ₹6,000 Annual Direct Income Support
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="reliefTabsContent">
+    
+    <!-- ==================================================================== -->
+    <!-- SERVICE 1: KISAN CREDIT CARD (KCC) LOAN RELIEF & RESTRUCTURING       -->
+    <!-- ==================================================================== -->
+    <div class="tab-pane fade {% if active_sub != 'pmkisan' %}show active{% endif %}" id="kccPane" role="tabpanel">
+      <!-- KCC Guideline Alert -->
+      <div class="alert alert-warning rounded-4 shadow-sm border-warning mb-4" role="alert">
+        <div class="d-flex align-items-start gap-3">
+          <i class="fa-solid fa-landmark fs-3 text-warning mt-1"></i>
+          <div>
+            <h5 class="fw-bold mb-1">RBI & NABARD Calamity Loan Relief Guidelines</h5>
+            <p class="small mb-0" style="line-height: 1.5;">
+              When natural calamities occur, banks and Primary Agricultural Cooperative Societies (PACS) can convert short-term KCC crop loans into medium-term loans (extended up to 3 to 5 years, with up to 1-year moratorium). Timely repaid KCC loans benefit from a <strong>3% prompt repayment incentive</strong>, reducing effective interest to 4% p.a.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+            <h4 class="fw-bold text-dark mb-4">
+              <i class="fa-solid fa-file-signature text-warning me-2"></i> KCC Loan Restructuring & Relief Assistance Request
+            </h4>
+
+            <form id="kccForm">
+              <input type="hidden" name="scheme_type" value="kcc">
+              <input type="hidden" name="scheme_name" value="Kisan Credit Card (KCC) Loan Restructuring & Relief">
+              <input type="hidden" name="government_portal_url" value="https://www.rbi.org.in">
+              {% if draft and draft.scheme_type == 'kcc' %}
+                <input type="hidden" name="application_id" value="{{ draft.application_id }}">
+              {% endif %}
+
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Farmer & Land Information</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Farmer Name</label>
+                  <input type="text" name="applicant_name" class="form-control" value="{{ draft.applicant_name if draft else profile.full_name }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Mobile Phone</label>
+                  <input type="tel" name="phone" class="form-control" value="{{ draft.phone if draft else profile.phone }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">State</label>
+                  <input type="text" name="state" class="form-control" value="{{ draft.state if draft else profile.state }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">District</label>
+                  <input type="text" name="district" class="form-control" value="{{ draft.district if draft else profile.district }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Village / Block</label>
+                  <input type="text" name="village" class="form-control" value="{{ draft.village if draft else profile.village }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Cultivated Land Area (Acres)</label>
+                  <input type="number" step="0.1" name="land_size_acres" class="form-control" value="{{ draft.land_size_acres if draft else profile.land_size_acres }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Crops Financed Under KCC</label>
+                  <input type="text" name="crop_name" class="form-control" value="{{ draft.crop_name if draft else profile.preferred_crops }}" required>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Bank Branch & KCC Loan Account Details</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Financing Bank Name</label>
+                  <select name="bank_name" class="form-select" required>
+                    <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                    <option value="Canara Bank">Canara Bank</option>
+                    <option value="Primary Agricultural Cooperative Credit Society (PACCS)">Primary Agricultural Cooperative Credit Society (PACCS)</option>
+                    <option value="Indian Overseas Bank (IOB)">Indian Overseas Bank (IOB)</option>
+                    <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+                    <option value="Bank of Baroda">Bank of Baroda</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Branch Name / Branch Code</label>
+                  <input type="text" name="branch_name" class="form-control" value="{{ draft.branch_name if draft else (profile.district ~ ' Agricultural Branch') }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">KCC Account Number</label>
+                  <input type="text" name="kcc_loan_account" class="form-control" value="{{ draft.kcc_loan_account if draft else 'KCC-3829104812' }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Sanctioned Loan Limit (₹)</label>
+                  <input type="number" step="5000" name="kcc_sanctioned_amount" class="form-control" value="{{ draft.kcc_sanctioned_amount if draft else 150000 }}" required>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label small fw-bold">Relief / Restructuring Option Requested</label>
+                  <select name="kcc_relief_requested" class="form-select" required>
+                    <option value="Convert Short-Term Crop Loan to 3-Year Medium Term (Due to Crop Damage)">Convert Short-Term Crop Loan to 3-Year Medium Term (Due to Crop Calamity)</option>
+                    <option value="12-Month Repayment Moratorium Extension (Principal & Interest)">12-Month Repayment Moratorium Extension (Principal & Interest)</option>
+                    <option value="Interest Subvention (3% Incentive) Benefit Claim">Interest Subvention (3% Incentive) Benefit Claim</option>
+                    <option value="Fresh Seasonal Working Capital Credit Enhancement">Fresh Seasonal Working Capital Credit Enhancement</option>
+                  </select>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label small fw-bold">Reason for Relief Request</label>
+                  <textarea name="damage_reason" class="form-control" rows="2" placeholder="Describe natural calamity, crop failure, or severe moisture stress impacting harvest sales.">{{ draft.damage_reason if draft else 'Unseasonal rain and inundation severely reduced crop harvest sales, creating temporary liquidity pressure.' }}</textarea>
+                </div>
+              </div>
+
+              <!-- Upload Evidence -->
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Supporting Documents (Passbook / Calamity Proof)</h6>
+              <div class="p-3 rounded-4 bg-light mb-4 border">
+                <input type="file" id="kccFileInput" class="form-control form-control-sm mb-2">
+                <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" onclick="uploadGenericFile('kccFileInput', 'kccDocsList', 'kccDocsHidden')">
+                  <i class="fa-solid fa-cloud-arrow-up me-1"></i> Attach Passbook Copy
+                </button>
+                <div id="kccDocsList" class="mt-2">
+                  <span class="badge bg-white text-dark border p-2 rounded-3"><i class="fa-solid fa-file-pdf text-danger me-1"></i> kcc_passbook_statement.pdf</span>
+                </div>
+                <input type="hidden" name="documents_json" id="kccDocsHidden" value='[{"name":"kcc_passbook_statement.pdf","type":"document","url":"#"}]'>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="saveReliefApp('kccForm', 'draft')">
+                  <i class="fa-solid fa-bookmark me-1"></i> Save Draft
+                </button>
+                <button type="button" class="btn btn-warning rounded-pill px-5 py-2 fw-bold text-dark" onclick="saveReliefApp('kccForm', 'submit')">
+                  <i class="fa-solid fa-paper-plane me-2"></i> Submit KCC Relief Request
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+              <i class="fa-solid fa-building-columns text-warning me-2"></i> Bank Liaison Assistance
+            </h5>
+            <p class="small text-muted mb-2">
+              KCC loan restructuring requires formal sanction from your issuing branch manager after District Level Bankers' Committee (DLBC) declaration.
+            </p>
+            <div class="p-3 bg-light rounded-3 small">
+              <strong>Official Helpline:</strong> 1800 180 1551 (Kisan Call Centre)<br>
+              <strong>NABARD Agricultural Desk:</strong> 022 2653 9895
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- SERVICE 2: PM-KISAN ₹6,000 ANNUAL DIRECT INCOME SUPPORT              -->
+    <!-- ==================================================================== -->
+    <div class="tab-pane fade {% if active_sub == 'pmkisan' %}show active{% endif %}" id="pmkisanPane" role="tabpanel">
+      <!-- PM-KISAN Scheme Info Alert -->
+      <div class="alert alert-success rounded-4 shadow-sm border-success mb-4" role="alert">
+        <div class="d-flex align-items-start gap-3">
+          <i class="fa-solid fa-gift fs-3 text-success mt-1"></i>
+          <div>
+            <h5 class="fw-bold mb-1">PM-KISAN Samman Nidhi: ₹6,000 Annual Direct Support</h5>
+            <p class="small mb-0" style="line-height: 1.5;">
+              Under PM-KISAN, eligible landholding farmer families receive ₹6,000 per year directly in <strong>three equal installments of ₹2,000 each</strong> every four months through Direct Benefit Transfer (DBT). Mandatory requirements: Aadhaar-seeded active bank account, completed e-KYC, and land records seeded on the PM-KISAN national portal.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+            <h4 class="fw-bold text-dark mb-4">
+              <i class="fa-solid fa-hand-holding-dollar text-success me-2"></i> PM-KISAN Registration & Assistance Form
+            </h4>
+
+            <form id="pmkisanForm">
+              <input type="hidden" name="scheme_type" value="pm_kisan">
+              <input type="hidden" name="scheme_name" value="PM-KISAN Samman Nidhi Income Support">
+              <input type="hidden" name="government_portal_url" value="https://pmkisan.gov.in">
+              {% if draft and draft.scheme_type == 'pm_kisan' %}
+                <input type="hidden" name="application_id" value="{{ draft.application_id }}">
+              {% endif %}
+
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Farmer & Aadhaar Identification</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Farmer Name (As in Aadhaar)</label>
+                  <input type="text" name="applicant_name" class="form-control" value="{{ draft.applicant_name if draft else profile.full_name }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Aadhaar Number (Masked)</label>
+                  <input type="text" name="aadhaar_masked" class="form-control" value="{{ draft.aadhaar_masked if draft else 'XXXX-XXXX-4912' }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Mobile Phone (Aadhaar Linked)</label>
+                  <input type="tel" name="phone" class="form-control" value="{{ draft.phone if draft else profile.phone }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">PM-KISAN Registration / Farmer ID</label>
+                  <input type="text" name="pmkisan_registration_no" class="form-control" value="{{ draft.pmkisan_registration_no if draft else 'TN-PMK-884920' }}" placeholder="Enter registration ID if existing">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">State</label>
+                  <input type="text" name="state" class="form-control" value="{{ draft.state if draft else profile.state }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">District</label>
+                  <input type="text" name="district" class="form-control" value="{{ draft.district if draft else profile.district }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Village / Revenue Circle</label>
+                  <input type="text" name="village" class="form-control" value="{{ draft.village if draft else profile.village }}" required>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Land Holding & Eligibility Certification</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Total Land Holding (Acres)</label>
+                  <input type="number" step="0.1" name="land_size_acres" class="form-control" value="{{ draft.land_size_acres if draft else profile.land_size_acres }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">Farmer Category</label>
+                  <select name="ownership_type" class="form-select">
+                    <option value="Small / Marginal Farmer (<= 2 Hectares)" selected>Small / Marginal Farmer (<= 2 Hectares)</option>
+                    <option value="Other Landholding Farmer">Other Landholding Farmer</option>
+                  </select>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label small fw-bold">Assistance Required</label>
+                  <select name="kcc_relief_requested" class="form-select">
+                    <option value="Fresh PM-KISAN Enrollment Submission">Fresh PM-KISAN Enrollment Submission</option>
+                    <option value="Resolution for Stopped / Delayed 16th/17th Installment">Resolution for Stopped / Delayed Installment</option>
+                    <option value="e-KYC & Land Record Seeding Verification">e-KYC & Land Record Seeding Verification</option>
+                    <option value="Bank Account Aadhaar-DBT Seeding Update">Bank Account Aadhaar-DBT Seeding Update</option>
+                  </select>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">DBT Bank Account Credentials</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Bank Name</label>
+                  <input type="text" name="bank_name" class="form-control" value="{{ draft.bank_name if draft else 'State Bank of India' }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">Account Number</label>
+                  <input type="text" name="account_number_masked" class="form-control" value="{{ draft.account_number_masked if draft else 'XXXXXX3821' }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold">IFSC Code</label>
+                  <input type="text" name="ifsc_code" class="form-control" value="{{ draft.ifsc_code if draft else 'SBIN0001248' }}" required>
+                </div>
+              </div>
+
+              <!-- Upload Evidence -->
+              <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Supporting Documents (Land Record / Aadhaar)</h6>
+              <div class="p-3 rounded-4 bg-light mb-4 border">
+                <input type="file" id="pmkFileInput" class="form-control form-control-sm mb-2">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="uploadGenericFile('pmkFileInput', 'pmkDocsList', 'pmkDocsHidden')">
+                  <i class="fa-solid fa-cloud-arrow-up me-1"></i> Attach Document
+                </button>
+                <div id="pmkDocsList" class="mt-2">
+                  <span class="badge bg-white text-dark border p-2 rounded-3"><i class="fa-solid fa-file-pdf text-danger me-1"></i> land_patta_seeded.pdf</span>
+                </div>
+                <input type="hidden" name="documents_json" id="pmkDocsHidden" value='[{"name":"land_patta_seeded.pdf","type":"document","url":"#"}]'>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="saveReliefApp('pmkisanForm', 'draft')">
+                  <i class="fa-solid fa-bookmark me-1"></i> Save Draft
+                </button>
+                <button type="button" class="btn btn-success rounded-pill px-5 py-2 fw-bold" style="background:#15803D;" onclick="saveReliefApp('pmkisanForm', 'submit')">
+                  <i class="fa-solid fa-paper-plane me-2"></i> Submit PM-KISAN Assistance Request
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+              <i class="fa-solid fa-link text-success me-2"></i> Official Portals
+            </h5>
+            <p class="small text-muted mb-3">
+              Track government beneficiary status and complete e-KYC directly on the official central government portal:
+            </p>
+            <a href="https://pmkisan.gov.in" target="_blank" class="btn btn-outline-success btn-sm w-100 rounded-pill py-2 mb-2">
+              <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> PM-KISAN Official Portal (pmkisan.gov.in)
+            </a>
+            <a href="https://pmkisan.gov.in/BeneficiaryStatus_New.aspx" target="_blank" class="btn btn-outline-secondary btn-sm w-100 rounded-pill py-2">
+              <i class="fa-solid fa-magnifying-glass me-1"></i> Check Beneficiary Status
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function uploadGenericFile(fileInputId, listId, hiddenInputId) {
+  const fileInput = document.getElementById(fileInputId);
+  if (!fileInput.files || fileInput.files.length === 0) {
+    alert("Please choose a file to upload.");
+    return;
+  }
+  const file = fileInput.files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("doc_type", "document");
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Uploading...';
+
+  try {
+    const resp = await fetch("/api/benefits/upload-document", {
+      method: "POST",
+      body: formData
+    });
+    const d = await resp.json();
+    if (d.status === "success") {
+      let docs = [];
+      try { docs = JSON.parse(document.getElementById(hiddenInputId).value); } catch(e){ docs = []; }
+      docs.push({ name: d.file_name, url: d.file_url, type: d.doc_type, size_kb: d.size_kb });
+      document.getElementById(hiddenInputId).value = JSON.stringify(docs);
+
+      const listDiv = document.getElementById(listId);
+      listDiv.innerHTML += `
+        <span class="badge bg-white text-dark border p-2 rounded-3 me-2">
+          <i class="fa-solid fa-file text-success me-1"></i> ${d.file_name} (${d.size_kb} KB)
+        </span>
+      `;
+      fileInput.value = "";
+      alert("Document uploaded successfully.");
+    } else {
+      alert("Upload failed: " + d.message);
+    }
+  } catch(e) {
+    alert("Upload error.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up me-1"></i> Attach Document';
+  }
+}
+
+async function saveReliefApp(formId, actionType) {
+  const form = document.getElementById(formId);
+  const formData = new FormData(form);
+  formData.append("action_type", actionType);
+
+  try {
+    const resp = await fetch("/api/benefits/apply", {
+      method: "POST",
+      body: formData
+    });
+    const result = await resp.json();
+    if (result.status === "success") {
+      alert(result.message);
+      window.location.href = result.redirect_url;
+    } else {
+      alert("Submission error: " + result.message);
+    }
+  } catch(e) {
+    alert("Network error.");
+  }
+}
+</script>
+{% endblock %}

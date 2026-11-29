@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Register Farm – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card border-0 rounded-4 shadow-lg p-4 p-md-5 bg-white">
+        <div class="text-center mb-4">
+          <div class="brand-icon mx-auto mb-2">🌱</div>
+          <h3 class="fw-bold">Create Farmer Account</h3>
+          <p class="text-muted small">Register your farm profile to access all 8 AI agricultural modules.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Full Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Muthuvel Ramasamy" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Phone Number</label>
+              <input type="tel" name="phone" class="form-control" placeholder="9842100002" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Village / Town</label>
+              <input type="text" name="village" class="form-control" placeholder="Pollachi North" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">District</label>
+              <input type="text" name="district" class="form-control" value="Coimbatore" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Farm Area (Acres)</label>
+              <input type="number" step="0.5" name="farm_area_acres" class="form-control" value="4.5" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Primary Soil Type</label>
+              <select name="soil_type" class="form-select">
+                <option value="Red Loam" selected>Red Loam</option>
+                <option value="Black Cotton">Black Cotton Soil</option>
+                <option value="Alluvial">Alluvial Basin Soil</option>
+                <option value="Sandy Loam">Sandy Loam</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Main Crops</label>
+              <input type="text" name="main_crops" class="form-control" value="Tomato, Coconut" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold small">Create Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Choose a secure password" required>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center mb-3">
+            Create Farm Account
+          </button>
+        </form>
+
+        <div class="text-center border-top pt-3">
+          <span class="text-muted small">Already registered?</span>
+          <a href="{{ url_for('auth.login') }}" class="text-success fw-bold small">Sign In here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

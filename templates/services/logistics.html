@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Farm Logistics – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 07</span>
+      <h2 class="mb-0">🚚 Smart Farm Logistics</h2>
+      <p class="text-muted small">Quality-aware vehicle dispatch, cooperative multi-farm route sharing, and baseline comparison.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic Optimization</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Transport Request Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Dispatch Produce Batch</h4>
+        <form id="logisticsForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Crop</label>
+            <select id="cropName" class="form-select" required>
+              <option value="Tomato" selected>Tomato (High Perishability)</option>
+              <option value="Banana">Banana (High Perishability)</option>
+              <option value="Onion">Onion (Medium Perishability)</option>
+              <option value="Coconut">Coconut (Low Perishability)</option>
+              <option value="Paddy">Paddy / Rice (Low Perishability)</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Quantity (kg)</label>
+              <input type="number" id="qtyKg" class="form-control" value="650" min="50" step="50" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Perishability Level</label>
+              <select id="perishability" class="form-select">
+                <option value="High" selected>High (Must reach within 12h)</option>
+                <option value="Medium">Medium (Safe for 36h)</option>
+                <option value="Low">Low (Dry commodities)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Collection Location</label>
+            <select id="colLoc" class="form-select">
+              <option value="Pollachi Central" selected>Pollachi Central Farm Cluster</option>
+              <option value="Anaimalai Farm">Anaimalai Rural Hub</option>
+              <option value="Kinathukadavu">Kinathukadavu Junction</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Destination Market</label>
+            <select id="destLoc" class="form-select">
+              <option value="Coimbatore Uzhavar Sandhai" selected>Coimbatore Uzhavar Sandhai Mandi</option>
+              <option value="Udumalpet Mandi">Udumalpet Agricultural Market</option>
+              <option value="Tiruppur Wholesale Market">Tiruppur Wholesale Yard</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Optimize Cooperative Vehicle Allocation
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Optimization Results & Route Display -->
+    <div class="col-lg-7">
+      <div id="logisticsResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Cooperative Route Allocation</h4>
+          <span class="badge rounded-pill px-3 py-2 fs-6 bg-success">Optimized</span>
+        </div>
+        <p id="comparisonNote" class="text-muted small mb-3"></p>
+
+        <!-- Baseline Comparison Strip -->
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Cooperative Cost</span>
+            <strong id="coopCostDisplay" class="fs-5 text-success">Rs. 1,450</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Naive Solo Cost</span>
+            <strong id="naiveCostDisplay" class="fs-5 text-danger">Rs. 2,800</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Cooperative Savings</span>
+            <strong id="savingsDisplay" class="fs-5 text-primary">48.2%</strong>
+          </div>
+        </div>
+
+        <div id="allocatedRoutesList" class="d-flex flex-column gap-2 mb-3"></div>
+      </div>
+
+      <!-- Requests Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Recent Transport Dispatches</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="transportTable">
+            <thead class="table-light">
+              <tr>
+                <th>Crop & Quantity</th>
+                <th>Destination</th>
+                <th>Perishability</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in requests %}
+              <tr id="trans-row-{{ t.transport_id }}">
+                <td><strong>{{ t.crop_name }}</strong><div class="small text-muted">{{ t.produce_quantity_kg }} kg</div></td>
+                <td>{{ t.destination_location }}</td>
+                <td><span class="badge bg-secondary rounded-pill">{{ t.produce_perishability }}</span></td>
+                <td><span class="badge bg-success rounded-pill">{{ t.allocation_status }}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteLogistics({{ t.transport_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyTransRow"><td colspan="5" class="text-center text-muted py-3">No active transport requests.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("logisticsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    crop_name: document.getElementById("cropName").value,
+    produce_quantity_kg: document.getElementById("qtyKg").value,
+    produce_perishability: document.getElementById("perishability").value,
+    collection_location: document.getElementById("colLoc").value,
+    destination_location: document.getElementById("destLoc").value
+  };
+
+  try {
+    const res = await fetch("/api/logistics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const a = result.allocation;
+      document.getElementById("logisticsResultCard").style.display = "block";
+      document.getElementById("comparisonNote").textContent = a.comparison_note;
+      document.getElementById("coopCostDisplay").textContent = `Rs. ${a.cooperative_total_cost}`;
+      document.getElementById("naiveCostDisplay").textContent = `Rs. ${a.baseline_naive_cost}`;
+      document.getElementById("savingsDisplay").textContent = `${a.savings_percentage}%`;
+
+      const routesList = document.getElementById("allocatedRoutesList");
+      routesList.innerHTML = "";
+      a.routes.forEach(r => {
+        const item = document.createElement("div");
+        item.className = "p-3 bg-light rounded-3 border";
+        item.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>🚚 Vehicle: ${r.vehicle_id} (${r.vehicle_type})</strong>
+            <span class="badge bg-primary rounded-pill">Capacity: ${r.utilized_kg}/${r.capacity_kg} kg (${r.utilization_rate_pct}%)</span>
+          </div>
+          <div class="small text-muted mb-1">Distance: ${r.total_distance_km} km • Estimated Travel: ${r.estimated_time_mins} mins</div>
+          <div class="small text-success fw-bold">Shared Trip Cost: Rs. ${r.total_cost_inr} (Rs. ${r.shared_cost_per_kg}/kg) • Est. Quality Loss: ${r.estimated_quality_loss_pct}%</div>
+        `;
+        routesList.appendChild(item);
+      });
+
+      const emptyRow = document.getElementById("emptyTransRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#transportTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `trans-row-${result.transport_id}`;
+      tr.innerHTML = `
+        <td><strong>${data.crop_name}</strong><div class="small text-muted">${data.produce_quantity_kg} kg</div></td>
+        <td>${data.destination_location}</td>
+        <td><span class="badge bg-secondary rounded-pill">${data.produce_perishability}</span></td>
+        <td><span class="badge bg-success rounded-pill">Cooperative Allocated</span></td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteLogistics(${result.transport_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Logistics allocation failed.");
+  }
+});
+
+async function deleteLogistics(id) {
+  if (!confirm("Delete this transport record?")) return;
+  try {
+    const res = await fetch(`/api/logistics/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`trans-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

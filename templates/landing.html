@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}SmartFarm 360 – AI-Powered Agricultural Intelligence Platform{% endblock %}
+
+{% block content %}
+<!-- 1. HERO SECTION -->
+<section class="hero-wrapper" style="background: linear-gradient(135deg, #072B15 0%, #0F5B2A 60%, #15803D 100%); padding: 5rem 0 6rem; position: relative; overflow: hidden; color: white;">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);">
+          <span style="color: #FBBF24;">★</span>
+          <span class="small text-white fw-semibold">Next-Gen Agricultural Guidance • Powered by Google Gemini AI</span>
+        </div>
+        <h1 class="display-4 fw-bold mb-3" style="font-family: 'Poppins', sans-serif; line-height: 1.2;">
+          SmartFarm <span style="color: #86EFAC;">360</span>
+        </h1>
+        <h2 class="h4 text-white-50 fw-normal mb-4">
+          Integrated AI Intelligence Platform Supporting Farmers from Soil to Market
+        </h2>
+        <p class="lead text-white-50 mb-4" style="font-size: 1.1rem; line-height: 1.7;">
+          Scientific crop recommendation, multi-crop land allocation, step-by-step ICAR cultivation guides, FAO-56 smart irrigation, machinery selection, livestock husbandry, live weather alerts, and mandi profit analysis.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if session.get('farmer_id') %}
+            <a href="{{ url_for('views.dashboard') }}" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+              <i class="fa-solid fa-gauge me-2"></i> Farmer Dashboard
+            </a>
+            <a href="#servicesSection" class="btn btn-outline-light rounded-pill px-4 py-2">
+              Explore 8 Services <i class="fa-solid fa-arrow-down ms-1"></i>
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+              <i class="fa-solid fa-user-plus me-2"></i> Farmer Registration
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light rounded-pill px-4 py-2">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> Farmer Login
+            </a>
+            <a href="#servicesSection" class="btn btn-outline-light rounded-pill px-4 py-2">
+              Explore 8 Services <i class="fa-solid fa-arrow-down ms-1"></i>
+            </a>
+          {% endif %}
+          <button class="btn btn-outline-light rounded-pill px-4 py-2" onclick="window.smartFarmVoice.openVoiceModal()">
+            <i class="fa-solid fa-microphone me-2 text-warning"></i> Voice Assistant
+          </button>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="position-relative">
+          <img src="{{ url_for('static', filename='images/hero_farmer.webp') }}" alt="Modern Indian Farmer in lush field with smartphone" class="img-fluid rounded-4 shadow-lg border border-2 border-success" style="width: 100%; object-fit: cover; max-height: 380px;">
+          <!-- Weather Widget Card -->
+          <div class="card position-absolute bottom-0 start-0 translate-middle-y ms-3 p-3 text-dark rounded-4 shadow-lg border-0" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); max-width: 320px;">
+            <div class="d-flex align-items-center gap-3">
+              <span class="fs-1">🌤️</span>
+              <div>
+                <h6 class="mb-0 fw-bold">{{ weather.description }} • {{ weather.temperature }}°C</h6>
+                <small class="text-muted"><i class="fa-solid fa-location-dot text-danger"></i> {{ weather.location }}</small>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between mt-2 pt-2 border-top small text-muted">
+              <span>Rain: <strong>{{ weather.precipitation_mm }} mm</strong></span>
+              <span>Humidity: <strong>{{ weather.humidity }}%</strong></span>
+              <span>Wind: <strong>{{ weather.wind_speed_kmh }} km/h</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. STATS STRIP -->
+<section class="py-4 bg-white border-bottom shadow-sm">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-3 col-6">
+        <div class="p-3">
+          <div class="fs-2 text-success mb-1"><i class="fa-solid fa-layer-group"></i></div>
+          <h3 class="fw-bold mb-0">8 Services</h3>
+          <p class="text-muted small mb-0">End-to-End Farming Cycle</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-3">
+          <div class="fs-2 text-success mb-1"><i class="fa-solid fa-brain"></i></div>
+          <h3 class="fw-bold mb-0">Gemini 3.5</h3>
+          <p class="text-muted small mb-0">Agricultural AI Advisor</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-3">
+          <div class="fs-2 text-success mb-1"><i class="fa-solid fa-cloud-sun"></i></div>
+          <h3 class="fw-bold mb-0">Open-Meteo</h3>
+          <p class="text-muted small mb-0">7-Day Real-Time Forecasts</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-3">
+          <div class="fs-2 text-success mb-1"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3 class="fw-bold mb-0">Agmarknet</h3>
+          <p class="text-muted small mb-0">Verified Mandi Benchmark Prices</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. EIGHT CORE AGRICULTURAL SERVICES -->
+<section id="servicesSection" class="py-5" style="background-color: #F8FAFC;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold text-uppercase">Complete Guidance Platform</span>
+      <h2 class="display-6 fw-bold mt-2" style="color: var(--primary-forest);">Eight Specialized Agricultural Modules</h2>
+      <p class="text-muted mx-auto" style="max-width: 650px;">
+        Every module is equipped with dedicated calculations, scientifically validated datasets, and Google Gemini AI assistance.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Card 1: AI Crop Recommendation -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/crop_rice.webp') }}" class="card-img-top" alt="AI Crop Recommendation" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 1</span>
+              <small class="text-muted">Soil & Climate</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">AI Crop Recommendation</h5>
+            <p class="text-muted small flex-grow-1">
+              Analyze soil NPK, pH, soil type, and weather forecast to rank top 5 suitable crops with expected yield ranges and duration.
+            </p>
+            <a href="{{ url_for('views.crop_recommendation') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Explore Crops <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Multi-Crop Land Planning -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/land_planning_hero.webp') }}" class="card-img-top" alt="Multi-Crop Land Planning" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 2</span>
+              <small class="text-muted">Land Division</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Multi-Crop Land Planning</h5>
+            <p class="text-muted small flex-grow-1">
+              Divide land across acres, hectares, or cents. Calculate seed rates, plant spacing, population, costs, and projected farm profit.
+            </p>
+            <a href="{{ url_for('views.land_planning') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Plan Farm Land <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Crop Cultivation Guide -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/crop_tomato.webp') }}" class="card-img-top" alt="Crop Cultivation Guide" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 3</span>
+              <small class="text-muted">Agronomic Steps</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Crop Cultivation Guide</h5>
+            <p class="text-muted small flex-grow-1">
+              Step-by-step ICAR & TNAU guides covering land prep, seed treatment, fertilizer schedule, IPM pest control, and harvesting.
+            </p>
+            <a href="{{ url_for('views.cultivation_guide') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              View Guide <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Smart Irrigation and Water Management -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/irrigation_drip_field.webp') }}" class="card-img-top" alt="Smart Irrigation" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 4</span>
+              <small class="text-muted">FAO-56 Water Math</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Smart Irrigation</h5>
+            <p class="text-muted small flex-grow-1">
+              FAO-56 ETc evapotranspiration calculations, net irrigation volume in litres, pump runtime, and ESP32 simulated controller.
+            </p>
+            <a href="{{ url_for('views.smart_irrigation') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Manage Water <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Agricultural Machinery Recommendation -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/machine_combine_harvester.webp') }}" class="card-img-top" alt="Agricultural Machinery" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 5</span>
+              <small class="text-muted">Mechanization</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Agricultural Machinery</h5>
+            <p class="text-muted small flex-grow-1">
+              Library of 18+ agricultural machines across 6 categories with operational guides, power specs, rental options, and YouTube tutorials.
+            </p>
+            <a href="{{ url_for('views.machinery') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Find Machines <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6: Livestock and Allied Farming -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/livestock_dairy_cows.webp') }}" class="card-img-top" alt="Livestock and Allied Farming" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 6</span>
+              <small class="text-muted">Animal Husbandry</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Livestock & Allied Farming</h5>
+            <p class="text-muted small flex-grow-1">
+              Scientific guidance for Dairy (Cattle/Buffalo), Goats, Poultry, Aquaculture, and Beekeeping with feed cost & income calculators.
+            </p>
+            <a href="{{ url_for('views.livestock') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Explore Livestock <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 7: Weather and Climate Monitoring -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/weather_agro_banner.webp') }}" class="card-img-top" alt="Weather and Climate Monitoring" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 7</span>
+              <small class="text-muted">Live Open-Meteo</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Weather & Climate</h5>
+            <p class="text-muted small flex-grow-1">
+              Real-time village-level weather, 7-day rainfall forecasts, agricultural alerts, and historical IMD agro-climatic normals.
+            </p>
+            <a href="{{ url_for('views.weather_monitoring') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              View Forecast <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 8: Market Price and Profit Analysis -->
+      <div class="col-lg-3 col-md-6">
+        <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden hover-elevate transition-all">
+          <img src="{{ url_for('static', filename='images/market_mandi_trade.webp') }}" class="card-img-top" alt="Market Price and Profit Analysis" style="height: 180px; object-fit: cover;">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-success text-white rounded-pill">Module 8</span>
+              <small class="text-muted">Economics</small>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Market Price & Profit</h5>
+            <p class="text-muted small flex-grow-1">
+              APMC Mandi benchmark prices, multi-market comparison, total cost of cultivation, net profit and break-even price calculators.
+            </p>
+            <a href="{{ url_for('views.market_profit') }}" class="btn btn-outline-success rounded-pill w-100 fw-semibold mt-3">
+              Analyze Profit <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. GEMINI AI ASSISTANT SHOWCASE -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge bg-success text-white px-3 py-1 rounded-pill fw-bold">Gemini 3.5 Integration</span>
+        <h2 class="display-6 fw-bold mt-2" style="color: var(--primary-forest);">One Centralized AI Assistant Across All Eight Modules</h2>
+        <p class="text-muted lead" style="font-size: 1.05rem;">
+          SmartFarm 360 integrates Google Gemini to deliver farmer-friendly explanations grounded in verified agricultural data, not unverified text generation.
+        </p>
+        <div class="d-flex flex-column gap-3 mt-4">
+          <div class="d-flex align-items-start gap-3">
+            <div class="p-2 bg-success-subtle text-success rounded-circle"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h6 class="fw-bold mb-1">Tailored Explanations</h6>
+              <p class="text-muted small mb-0">Explains why specific crops were recommended for your soil pH and nutrient levels.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <div class="p-2 bg-success-subtle text-success rounded-circle"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h6 class="fw-bold mb-1">Grounded Pest & Disease Advice</h6>
+              <p class="text-muted small mb-0">Follows ICAR Integrated Pest Management (IPM) guidelines with precise, safe active ingredient dosages.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <div class="p-2 bg-success-subtle text-success rounded-circle"><i class="fa-solid fa-check"></i></div>
+            <div>
+              <h6 class="fw-bold mb-1">Multilingual Support</h6>
+              <p class="text-muted small mb-0">Communicates fluently in English, Tamil, Hindi, Telugu, Kannada, and Malayalam.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="p-4 rounded-4 shadow-sm border" style="background: #F8FAFC;">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="fs-4">🌱</span>
+            <h5 class="mb-0 fw-bold text-success">Interactive Agronomy Assistant</h5>
+          </div>
+          <div class="p-3 bg-white rounded-3 border mb-3 shadow-sm">
+            <strong class="text-dark small d-block mb-1">👨‍🌾 Farmer Question:</strong>
+            <p class="mb-0 text-secondary" style="font-size: 0.95rem;">"My black soil has pH 7.8 and I have 3 acres in Coimbatore. Should I grow cotton or maize this Kharif?"</p>
+          </div>
+          <div class="p-3 rounded-3 shadow-sm" style="background: #F0FDF4; border-left: 4px solid #16A34A;">
+            <strong class="text-success small d-block mb-1">🤖 Gemini AI Analysis:</strong>
+            <p class="mb-0 text-dark small" style="line-height: 1.6;">
+              "Black cotton soil with pH 7.8 is highly favorable for medium-staple Bt Cotton (e.g. RCH 659 BG II). Black clay has high moisture retention (42% FC), reducing risk during dry spells. However, maize is also suitable with 105 days duration if you prefer a faster cash crop. Recommend dividing: 2 Acres Cotton + 1 Acre Maize to balance income and market risk."
+            </p>
+          </div>
+          <div class="mt-3 text-end">
+            <button class="btn btn-sm btn-success rounded-pill px-3" onclick="window.smartFarmVoice.openVoiceModal()">
+              <i class="fa-solid fa-microphone me-1"></i> Try Speaking to AI
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. HOW IT WORKS -->
+<section class="py-5" style="background-color: #F8FAFC;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold text-uppercase">Systematic Workflow</span>
+      <h2 class="display-6 fw-bold mt-2" style="color: var(--primary-forest);">How SmartFarm 360 Works</h2>
+      <p class="text-muted">Four simple steps to transform farm productivity</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="card h-100 p-4 border-0 rounded-4 shadow-sm text-center">
+          <div class="display-5 text-success mb-3 fw-bold">1</div>
+          <h5 class="fw-bold">Input Soil & Land</h5>
+          <p class="text-muted small mb-0">Enter your soil test values (NPK, pH), farm area, location, and irrigation setup.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 p-4 border-0 rounded-4 shadow-sm text-center">
+          <div class="display-5 text-success mb-3 fw-bold">2</div>
+          <h5 class="fw-bold">AI Agronomic Analysis</h5>
+          <p class="text-muted small mb-0">Algorithms match parameters against climate norms and recommend optimal crop allocations.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 p-4 border-0 rounded-4 shadow-sm text-center">
+          <div class="display-5 text-success mb-3 fw-bold">3</div>
+          <h5 class="fw-bold">Actionable Guidance</h5>
+          <p class="text-muted small mb-0">Access step-by-step ICAR calendars, irrigation schedules, and appropriate machinery options.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 p-4 border-0 rounded-4 shadow-sm text-center">
+          <div class="display-5 text-success mb-3 fw-bold">4</div>
+          <h5 class="fw-bold">Market & Profit</h5>
+          <p class="text-muted small mb-0">Compare APMC mandi rates, compute break-even costs, and maximize harvest net revenue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. REGISTRATION / CTA STRIP -->
+<section class="py-5 text-white text-center" style="background: linear-gradient(135deg, #072B15, #0F5B2A);">
+  <div class="container py-3">
+    <h2 class="display-6 fw-bold mb-3">Empower Your Farm with SmartFarm 360 Today</h2>
+    <p class="lead text-white-50 mx-auto mb-4" style="max-width: 600px;">
+      Join progressive farmers leveraging artificial intelligence, verified agronomy, and real-time market data.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      {% if not session.get('farmer_id') %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-warning rounded-pill px-5 py-3 fw-bold text-dark fs-5 shadow">
+          Create Free Farmer Profile <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+      {% else %}
+        <a href="{{ url_for('views.crop_recommendation') }}" class="btn btn-warning rounded-pill px-5 py-3 fw-bold text-dark fs-5 shadow">
+          Go to Crop Recommendation <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

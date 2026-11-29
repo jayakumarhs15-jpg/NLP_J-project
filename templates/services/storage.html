@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Storage Quality Intelligence – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 03</span>
+      <h2 class="mb-0">🏬 Storage Quality Intelligence</h2>
+      <p class="text-muted small">Environmental exposure tracking, spoilage alerts, and shelf-life forecasting.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic Model</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Storage Batch Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Monitor Storage Batch</h4>
+        <form id="storageForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Crop</label>
+            <select id="cropName" class="form-select" required>
+              <option value="Tomato" selected>Tomato (Perishable)</option>
+              <option value="Onion">Onion (Medium Safe)</option>
+              <option value="Paddy">Paddy / Rice (Dry Grain)</option>
+              <option value="Wheat">Wheat (Dry Grain)</option>
+              <option value="Banana">Banana (Perishable)</option>
+              <option value="Chilli">Chilli (Dry / Pods)</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Quantity (kg)</label>
+              <input type="number" id="quantityKg" class="form-control" value="600" min="10" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Storage Type</label>
+              <select id="storageType" class="form-select">
+                <option value="Dry Warehouse" selected>Dry Warehouse</option>
+                <option value="Cold Storage">Cold Storage Unit</option>
+                <option value="Farm Shed">Open Farm Shed</option>
+                <option value="Grain Silo">Ventilated Silo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Temperature (°C)</label>
+              <input type="number" id="tempC" class="form-control" value="28.5" step="0.5" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Relative Humidity (%)</label>
+              <input type="number" id="humPct" class="form-control" value="78" min="10" max="100" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Days in Storage So Far</label>
+            <input type="number" id="storageDays" class="form-control" value="4" min="0" required>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Assess Spoilage Risk
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Assessment Result Card -->
+    <div class="col-lg-7">
+      <div id="storageResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Quality & Shelf-Life Assessment</h4>
+          <span id="spoilageBadge" class="badge rounded-pill px-3 py-2 fs-6">Risk: Low</span>
+        </div>
+        <p id="storageAdvice" class="mb-3" style="font-size:17px;"></p>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Safe Days Left</span>
+            <strong id="daysDisplay" class="fs-4 text-success">10 Days</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Heat/RH Exposure</span>
+            <strong id="exposureDisplay" class="fs-4 text-warning">12.4</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Model Confidence</span>
+            <strong id="confDisplay" class="fs-4 text-primary">91%</strong>
+          </div>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 border small">
+          <strong>Scientific Evidence:</strong> <span id="evidenceText"></span>
+        </div>
+      </div>
+
+      <!-- Batches Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Active Warehouse Batches</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="storageTable">
+            <thead class="table-light">
+              <tr>
+                <th>Crop & Storage</th>
+                <th>Quantity</th>
+                <th>Temp / Humidity</th>
+                <th>Spoilage Risk</th>
+                <th>Remaining</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in batches %}
+              <tr id="batch-row-{{ b.batch_id }}">
+                <td><strong>{{ b.crop_name }}</strong><div class="small text-muted">{{ b.storage_type }}</div></td>
+                <td>{{ b.quantity_kg }} kg</td>
+                <td>{{ b.temperature_c }}°C / {{ b.humidity_percentage }}%</td>
+                <td>
+                  <span class="badge {% if b.spoilage_risk in ['Critical', 'High'] %}bg-danger{% elif b.spoilage_risk == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %} rounded-pill">
+                    {{ b.spoilage_risk }}
+                  </span>
+                </td>
+                <td>{{ b.estimated_remaining_days }} days</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteBatch({{ b.batch_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyBatchRow"><td colspan="6" class="text-center text-muted py-3">No storage batches logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("storageForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    crop_name: document.getElementById("cropName").value,
+    quantity_kg: document.getElementById("quantityKg").value,
+    storage_type: document.getElementById("storageType").value,
+    temperature_c: document.getElementById("tempC").value,
+    humidity_percentage: document.getElementById("humPct").value,
+    storage_duration_days: document.getElementById("storageDays").value
+  };
+
+  try {
+    const res = await fetch("/api/storage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const a = result.assessment;
+      document.getElementById("storageResultCard").style.display = "block";
+      document.getElementById("storageAdvice").textContent = a.advice;
+      document.getElementById("daysDisplay").textContent = `${a.estimated_remaining_days} Days`;
+      document.getElementById("exposureDisplay").textContent = a.environmental_exposure_score;
+      document.getElementById("confDisplay").textContent = `${Math.round(a.confidence * 100)}%`;
+      document.getElementById("evidenceText").textContent = a.evidence;
+
+      const badge = document.getElementById("spoilageBadge");
+      badge.textContent = `Risk: ${a.spoilage_risk}`;
+      badge.className = `badge rounded-pill px-3 py-2 fs-6 ${a.spoilage_risk === 'Critical' || a.spoilage_risk === 'High' ? 'bg-danger' : (a.spoilage_risk === 'Medium' ? 'bg-warning text-dark' : 'bg-success')}`;
+
+      const emptyRow = document.getElementById("emptyBatchRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#storageTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `batch-row-${result.batch_id}`;
+      tr.innerHTML = `
+        <td><strong>${a.crop_name}</strong><div class="small text-muted">${data.storage_type}</div></td>
+        <td>${a.quantity_kg} kg</td>
+        <td>${a.temperature_c}°C / ${a.humidity_percentage}%</td>
+        <td><span class="badge ${a.spoilage_risk === 'Critical' || a.spoilage_risk === 'High' ? 'bg-danger' : 'bg-warning text-dark'} rounded-pill">${a.spoilage_risk}</span></td>
+        <td>${a.estimated_remaining_days} days</td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteBatch(${result.batch_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Storage assessment request failed.");
+  }
+});
+
+async function deleteBatch(id) {
+  if (!confirm("Delete this storage batch?")) return;
+  try {
+    const res = await fetch(`/api/storage/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`batch-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

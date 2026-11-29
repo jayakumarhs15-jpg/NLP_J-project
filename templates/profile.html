@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Centralized Farmer Profile – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <!-- Top Overview Banner -->
+      <div class="card border-0 rounded-4 shadow-sm mb-4 text-white overflow-hidden position-relative" style="background: linear-gradient(135deg, rgba(7, 43, 21, 0.9), rgba(21, 128, 61, 0.85)), url('{{ url_for('static', filename='images/land_planning_hero.webp') }}') center/cover no-repeat; min-height: 140px;">
+        <div class="p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-bold">Verified Farmer Identity</span>
+            <h3 class="fw-bold mb-1">{{ profile.full_name }}</h3>
+            <p class="text-white-50 small mb-0">
+              <i class="fa-solid fa-location-dot me-1"></i> {{ profile.village }}, {{ profile.district }}, {{ profile.state }} &nbsp;|&nbsp;
+              <i class="fa-solid fa-tree me-1"></i> {{ profile.land_size_acres }} Acres ({{ profile.ownership_type }})
+            </p>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-white text-success px-3 py-2 rounded-pill fw-bold shadow-sm">
+              <i class="fa-solid fa-shield-halved me-1"></i> Centralized Sync Active
+            </span>
+            <small class="d-block text-white-50 mt-1" style="font-size: 0.75rem;">Reused in All 8 Modules & Benefit Claims</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h4 class="fw-bold mb-1" style="color: var(--primary-forest);"><i class="fa-solid fa-id-card text-success me-2"></i> Centralized Agricultural Profile</h4>
+            <p class="text-muted small mb-0">Enter your farm details once. They will automatically populate all 8 modules and government benefit applications.</p>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success rounded-pill px-3 py-2">
+            <i class="fa-solid fa-check-circle me-1"></i> Database Synchronized
+          </span>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          
+          <!-- SECTION 1: PERSONAL & LOCATION -->
+          <h5 class="fw-bold text-success border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-user me-2"></i> 1. Personal & Contact Information
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Full Legal Name</label>
+              <input type="text" name="full_name" class="form-control" value="{{ profile.full_name }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Registered Mobile Phone</label>
+              <input type="tel" name="phone" class="form-control" value="{{ profile.phone }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Email Address</label>
+              <input type="email" name="email" class="form-control" value="{{ profile.email or '' }}" placeholder="farmer@example.com">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">State</label>
+              <input type="text" name="state" class="form-control" value="{{ profile.state }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">District</label>
+              <input type="text" name="district" class="form-control" value="{{ profile.district }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Village / Block</label>
+              <input type="text" name="village" class="form-control" value="{{ profile.village }}" required>
+            </div>
+          </div>
+
+          <!-- SECTION 2: LAND & SOIL HEALTH -->
+          <h5 class="fw-bold text-success border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-layer-group me-2"></i> 2. Land Size, Ownership & Soil Health
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Total Cultivable Area (Acres)</label>
+              <input type="number" step="0.1" name="land_size_acres" class="form-control" value="{{ profile.land_size_acres }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Land Ownership Type</label>
+              <select name="ownership_type" class="form-select">
+                <option value="Owned" {% if profile.ownership_type == 'Owned' %}selected{% endif %}>Owned (Ancestral / Self)</option>
+                <option value="Leased" {% if profile.ownership_type == 'Leased' %}selected{% endif %}>Leased (Cash Rent)</option>
+                <option value="Sharecropped" {% if profile.ownership_type == 'Sharecropped' %}selected{% endif %}>Sharecropped (Batai)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Soil Type</label>
+              <select name="soil_type" class="form-select">
+                <option value="Red Sandy Loam" {% if profile.soil_type == 'Red Sandy Loam' %}selected{% endif %}>Red Sandy Loam</option>
+                <option value="Black Clayey Soil" {% if profile.soil_type == 'Black Clayey Soil' %}selected{% endif %}>Black Clayey Soil (Regur)</option>
+                <option value="Alluvial Loam" {% if profile.soil_type == 'Alluvial Loam' %}selected{% endif %}>Alluvial Loam</option>
+                <option value="Laterite Soil" {% if profile.soil_type == 'Laterite Soil' %}selected{% endif %}>Laterite Soil</option>
+                <option value="Clay Loam" {% if profile.soil_type == 'Clay Loam' %}selected{% endif %}>Clay Loam</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Soil Condition & Topography</label>
+              <input type="text" name="soil_condition" class="form-control" value="{{ profile.soil_condition or 'Well-drained, moderately fertile' }}">
+            </div>
+            <div class="col-md-6">
+              <div class="row g-2">
+                <div class="col-3">
+                  <label class="form-label fw-bold small">pH</label>
+                  <input type="number" step="0.1" name="soil_ph" class="form-control" value="{{ profile.soil_ph or 6.8 }}">
+                </div>
+                <div class="col-3">
+                  <label class="form-label fw-bold small">N (kg/ha)</label>
+                  <input type="number" step="1" name="soil_n" class="form-control" value="{{ profile.soil_n or 240 }}">
+                </div>
+                <div class="col-3">
+                  <label class="form-label fw-bold small">P (kg/ha)</label>
+                  <input type="number" step="1" name="soil_p" class="form-control" value="{{ profile.soil_p or 22 }}">
+                </div>
+                <div class="col-3">
+                  <label class="form-label fw-bold small">K (kg/ha)</label>
+                  <input type="number" step="1" name="soil_k" class="form-control" value="{{ profile.soil_k or 180 }}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 3: WATER & IRRIGATION -->
+          <h5 class="fw-bold text-success border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-droplet me-2"></i> 3. Water Availability & Irrigation Facilities
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Primary Water Source</label>
+              <input type="text" name="water_source" class="form-control" value="{{ profile.water_source or 'Borewell & Canal Drip' }}" placeholder="E.g., Borewell, Canal, River, Farm Pond">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Irrigation System Installed</label>
+              <select name="irrigation_facilities" class="form-select">
+                <option value="Drip Irrigation" {% if profile.irrigation_facilities == 'Drip Irrigation' %}selected{% endif %}>Micro-Drip Irrigation</option>
+                <option value="Sprinkler System" {% if profile.irrigation_facilities == 'Sprinkler System' %}selected{% endif %}>Sprinkler System</option>
+                <option value="Furrow / Surface Irrigation" {% if profile.irrigation_facilities == 'Furrow / Surface Irrigation' %}selected{% endif %}>Furrow / Surface Irrigation</option>
+                <option value="Rainfed (Monsoon Dependent)" {% if profile.irrigation_facilities == 'Rainfed (Monsoon Dependent)' %}selected{% endif %}>Rainfed (Monsoon Dependent)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SECTION 4: CROPPING & ENTERPRISE PREFERENCES -->
+          <h5 class="fw-bold text-success border-bottom pb-2 mb-3">
+            <i class="fa-solid fa-wheat-awn me-2"></i> 4. Cropping History, Budget & Machinery
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Previous Season Crops Grown</label>
+              <input type="text" name="previous_crops" class="form-control" value="{{ profile.previous_crops or 'Paddy, Groundnut' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Current & Preferred Target Crops</label>
+              <input type="text" name="preferred_crops" class="form-control" value="{{ profile.preferred_crops or 'Tomato, Coconut, Paddy' }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Farming Experience (Years)</label>
+              <input type="number" name="farming_experience_years" class="form-control" value="{{ profile.farming_experience_years or 12 }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Available Seasonal Budget (₹)</label>
+              <input type="number" step="1000" name="available_budget" class="form-control" value="{{ profile.available_budget or 75000 }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">Available Machinery / Implements</label>
+              <input type="text" name="available_machinery" class="form-control" value="{{ profile.available_machinery or 'Mini Tractor, Rotavator, Knapsack Sprayer' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Livestock Details (If applicable)</label>
+              <input type="text" name="livestock_details" class="form-control" value="{{ profile.livestock_details or '2 Dairy Cows, 12 Country Chickens' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Farming Preferences & Methods</label>
+              <input type="text" name="farming_preferences" class="form-control" value="{{ profile.farming_preferences or 'Water-saving Micro-irrigation, Biological IPM, Sustainable Soil Health' }}">
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
+            <span class="text-muted small">
+              <i class="fa-solid fa-lock me-1"></i> Data is stored securely in your private SQLite database.
+            </span>
+            <button type="submit" class="btn btn-success rounded-pill px-5 py-2 fw-semibold" style="background:#15803D;">
+              <i class="fa-solid fa-floppy-disk me-2"></i> Save Centralized Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

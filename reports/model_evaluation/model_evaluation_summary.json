@@ -1,0 +1,61 @@
+{
+  "crop_loss": {
+    "model_type": "RandomForestClassifier",
+    "target": "risk_level",
+    "accuracy": 0.9984,
+    "test_samples": 640,
+    "classes": [
+      "Critical",
+      "High",
+      "Low",
+      "Medium"
+    ],
+    "note": "Trained on synthetic dataset with realistic damage and farm area distributions."
+  },
+  "storage": {
+    "classification": {
+      "model": "RandomForestClassifier",
+      "target": "spoilage_risk",
+      "accuracy": 0.95
+    },
+    "regression": {
+      "model": "RandomForestRegressor",
+      "target": "estimated_remaining_storage_days",
+      "rmse": 0.3567,
+      "r2_score": 1.0
+    },
+    "note": "Evaluates cumulative temperature-humidity exposure against crop thresholds."
+  },
+  "equipment": {
+    "anomaly_detector": "IsolationForest (contamination=0.08)",
+    "classifier": {
+      "model": "RandomForestClassifier",
+      "target": "failure_probability_label",
+      "accuracy": 0.9984
+    },
+    "note": "Predicts operational breakdown risk based on operating hours and sensor deviations."
+  },
+  "water_quality": {
+    "water_quality_category": {
+      "model": "RandomForestClassifier",
+      "accuracy": 0.9984
+    },
+    "crop_specific_risk": {
+      "model": "RandomForestClassifier",
+      "accuracy": 0.9984
+    },
+    "note": "Evaluates pH, EC, TDS and sodium against agronomic water standards."
+  },
+  "labour": {
+    "model": "RandomForestClassifier",
+    "target": "allocation_status",
+    "accuracy": 0.9922,
+    "note": "Feasibility classifier before running greedy or linear optimization assignment."
+  },
+  "waste": {
+    "model": "RandomForestClassifier",
+    "target": "recommended_utilization",
+    "accuracy": 1.0,
+    "note": "Recommends initial valorization path before multi-objective criteria ranking."
+  }
+}

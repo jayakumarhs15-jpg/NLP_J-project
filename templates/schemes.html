@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Government Agricultural Schemes – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">OFFICIAL WELFARE</span>
+      <h2 class="mb-0">🏛️ Verified Government Agricultural Schemes</h2>
+      <p class="text-muted small">Subsidies, crop insurance, and financial assistance schemes verified against official state portals.</p>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-5">
+    {% for s in schemes %}
+    <div class="col-lg-4 col-md-6">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white h-100 d-flex flex-column justify-content-between">
+        <div>
+          <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 mb-2">Portal Verified</span>
+          <h4 class="fw-bold mb-2">{{ s.scheme_name }}</h4>
+          <p class="text-muted small mb-3">{{ s.benefits_summary }}</p>
+          
+          <div class="p-3 bg-light rounded-3 border small mb-3">
+            <strong>Eligibility:</strong> {{ s.eligibility_criteria }}
+          </div>
+        </div>
+
+        <div class="border-top pt-3 d-flex justify-content-between align-items-center small">
+          <span class="text-muted">Verified: {{ s.last_verified_date }}</span>
+          <a href="{{ s.official_portal_url }}" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3">
+            Official Portal ↗
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

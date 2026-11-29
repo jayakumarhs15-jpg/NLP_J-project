@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Market Price and Profit Analysis – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Market Price & Profit</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-chart-line text-success me-2"></i> Market Price & Profit Analysis</h2>
+      <p class="text-muted small mb-0">Agmarknet & APMC Mandi benchmark prices, multi-market comparison, and farm break-even economics.</p>
+    </div>
+    <div>
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-scale-balanced me-1"></i> Agmarknet Verified Benchmarks
+      </span>
+    </div>
+  </div>
+
+  <!-- MARKET MANDI HERO BANNER -->
+  <div class="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden text-white position-relative" style="background: linear-gradient(135deg, rgba(7, 43, 21, 0.88), rgba(21, 128, 61, 0.82)), url('{{ url_for('static', filename='images/market_mandi_trade.webp') }}') center/cover no-repeat; min-height: 130px;">
+    <div class="p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-1 fw-bold">Live APMC Mandi Intelligence</span>
+        <h3 class="fw-bold mb-1">Direct Market Arrivals & Commodity Trading</h3>
+        <p class="text-white-50 small mb-0">Track real-time modal prices, calculate crop production break-even, and maximize net farm margins.</p>
+      </div>
+      <div class="d-none d-md-block text-end">
+        <span class="badge bg-white text-success px-3 py-2 rounded-pill fw-bold shadow-sm">
+          <i class="fa-solid fa-scale-balanced me-1"></i> Agmarknet Verified
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROP SELECTOR BAR -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <form method="GET" action="{{ url_for('views.market_profit') }}" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Select Commodity / Crop</label>
+        <select class="form-select form-select-sm" name="crop" id="mandiCropSelect" onchange="this.form.submit()">
+          {% for cr in all_crops %}
+            <option value="{{ cr }}" {% if cr == selected_crop %}selected{% endif %}>{{ cr.upper() }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small text-muted">Government Minimum Support Price (MSP)</label>
+        <div class="form-control form-control-sm bg-light">
+          {% if mandi.msp_benchmark %}
+            <strong class="text-success">₹{{ mandi.msp_benchmark }} per Quintal</strong> (Statutory Benchmark)
+          {% else %}
+            <span class="text-muted">Perishable Horticultural Crop (Market Determined)</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill py-2 fw-semibold">
+          <i class="fa-solid fa-sync me-1"></i> Refresh Market Rates
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- REGIONAL MANDI PRICES TABLE & COMPARISON -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-building-wheat text-success me-2"></i> Verified APMC Mandi Rates for {{ mandi.crop_name }}</h5>
+        <small class="text-muted">Market Trend: <strong>{{ mandi.market_trend }}</strong></small>
+      </div>
+      <span class="badge bg-light text-dark border">Rates in INR (₹) per {{ mandi.unit }}</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Regulated Market (APMC)</th>
+            <th>District</th>
+            <th>Variety</th>
+            <th>Min Price</th>
+            <th>Max Price</th>
+            <th>Modal Price</th>
+            <th>Arrival Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in mandi.markets %}
+            <tr>
+              <td class="fw-bold text-dark">{{ m.market }}</td>
+              <td>{{ m.district }}</td>
+              <td><span class="badge bg-light text-dark border">{{ m.variety }}</span></td>
+              <td>₹{{ m.min_price }}</td>
+              <td>₹{{ m.max_price }}</td>
+              <td><strong class="text-success fs-6">₹{{ m.modal_price }}</strong></td>
+              <td class="small text-muted">{{ m.date }}</td>
+              <td>
+                <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="useMarketPrice('{{ m.market }}', {{ m.modal_price }})">
+                  Use for Profit Calc
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- PROFIT CALCULATOR FORM -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-calculator text-success me-2"></i> Cultivation Cost & Profit Calculator</h5>
+        </div>
+        <div class="card-body p-4">
+          <form id="profitCalcForm">
+            <input type="hidden" id="pCrop" value="{{ selected_crop }}">
+            
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Quantity (Quintals)</label>
+                <input type="number" step="0.5" class="form-control form-control-sm" id="pQty" value="30.0" min="0.5" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Selling Price (₹/Qtl)</label>
+                <input type="number" step="10" class="form-control form-control-sm" id="pPrice" value="{{ mandi.markets[0].modal_price if mandi.markets else 2500 }}" required>
+              </div>
+              <div class="col-12 mt-2">
+                <label class="form-label small fw-bold">Target Market</label>
+                <input type="text" class="form-control form-control-sm" id="pMarket" value="{{ mandi.markets[0].market if mandi.markets else 'Regulated Market' }}">
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-success mb-2 border-bottom pb-1">Cost of Production Breakdown (₹)</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Seeds & Nutrients</label>
+                <input type="number" class="form-control form-control-sm" id="pCostCult" value="15000">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Labour & Weeding</label>
+                <input type="number" class="form-control form-control-sm" id="pCostLab" value="12000">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Irrigation & Power</label>
+                <input type="number" class="form-control form-control-sm" id="pCostIrr" value="3000">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Transportation</label>
+                <input type="number" class="form-control form-control-sm" id="pCostTrans" value="2500">
+              </div>
+              <div class="col-12 mt-2">
+                <label class="form-label small fw-bold">Storage / Godown Cost</label>
+                <input type="number" class="form-control form-control-sm" id="pCostStor" value="1000">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold" id="btnCalculateProfit">
+              <i class="fa-solid fa-coins me-2"></i> Compute Net Profit & Break-Even
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIT AND BREAK-EVEN RESULTS DISPLAY -->
+    <div class="col-lg-7">
+      <div id="profitResCard" class="card border-0 rounded-4 shadow-sm p-4 mb-4 text-white" style="background: linear-gradient(135deg, #072B15, #0F5B2A);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-1">Financial Outcome</span>
+            <h3 class="fw-bold mb-0" id="resProfitStatus">Net Profit: ₹{{ "{:,.2f}".format(initial_profit.net_profit) }}</h3>
+          </div>
+          <div>
+            <span class="badge bg-light text-dark px-3 py-2 rounded-pill fs-6" id="resMargin">Margin: {{ initial_profit.profit_margin_pct }}%</span>
+          </div>
+        </div>
+
+        <div class="row g-2 text-center pt-3 border-top border-success">
+          <div class="col-4">
+            <small class="text-white-50">Total Expenditure</small>
+            <h5 class="fw-bold mb-0" id="resTotalCost">₹{{ "{:,.2f}".format(initial_profit.total_cost) }}</h5>
+          </div>
+          <div class="col-4">
+            <small class="text-white-50">Gross Revenue</small>
+            <h5 class="fw-bold mb-0 text-info" id="resTotalRev">₹{{ "{:,.2f}".format(initial_profit.total_revenue) }}</h5>
+          </div>
+          <div class="col-4">
+            <small class="text-white-50">Break-Even Price</small>
+            <h5 class="fw-bold mb-0 text-warning" id="resBreakEven">₹{{ initial_profit.break_even_price }} / Qtl</h5>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cost Component Breakdown Card -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+        <div class="mb-3 rounded-3 overflow-hidden border position-relative" style="height: 140px;">
+          <img src="{{ url_for('static', filename='images/market_economics.webp') }}" alt="Agricultural Economics & Farm Financial Ledger" class="w-100 h-100 object-fit-cover" loading="lazy">
+          <span class="badge bg-dark-subtle text-dark border position-absolute bottom-0 start-0 m-2 px-2 py-1" style="backdrop-filter: blur(4px); font-size: 0.72rem;">
+            <i class="fa-solid fa-file-invoice-dollar me-1 text-success"></i> Farm Financial Accounting & Unit Costs
+          </span>
+        </div>
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-pie-chart text-success me-2"></i> Expenditure Component Analysis</h5>
+        <div id="costBreakdownList">
+          {% for cat, val in initial_profit.cost_breakdown.items() %}
+            <div class="d-flex justify-content-between small mb-2">
+              <span>{{ cat }}:</span>
+              <strong>₹{{ "{:,.2f}".format(val.amount) }} ({{ val.pct }}%)</strong>
+            </div>
+            <div class="progress mb-3 rounded-pill" style="height: 8px;">
+              <div class="progress-bar bg-success" style="width: {{ val.pct }}%;"></div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- GEMINI MARKET ANALYST -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="fs-4">🤖</span>
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">Gemini Market Analyst</h5>
+            <small class="text-muted">Inquire about selling timing and quality premiums</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <textarea class="form-control form-control-sm" id="marketAIQuery" rows="3" placeholder="E.g., Should I sell my paddy crop now or hold in warehouse for better price in 2 months?"></textarea>
+        </div>
+
+        <button class="btn btn-success btn-sm rounded-pill w-100 py-2 fw-semibold" onclick="askMarketAI()">
+          <i class="fa-solid fa-paper-plane me-1"></i> Ask Market Economist
+        </button>
+
+        <div id="marketAIRes" class="p-3 rounded-3 border mt-3 d-none" style="background: #F0FDF4; font-size: 0.85rem; max-height: 250px; overflow-y: auto;">
+          <strong class="text-success d-block mb-1">Market Intelligence Advice:</strong>
+          <div id="marketAIText" style="line-height: 1.6; white-space: pre-line;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function useMarketPrice(market, price) {
+  document.getElementById('pMarket').value = market;
+  document.getElementById('pPrice').value = price;
+  document.getElementById('btnCalculateProfit').click();
+}
+
+document.getElementById('profitCalcForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const payload = {
+    crop: document.getElementById('pCrop').value,
+    quantity_quintals: document.getElementById('pQty').value,
+    selling_price_per_quintal: document.getElementById('pPrice').value,
+    market_selected: document.getElementById('pMarket').value,
+    cultivation_cost: document.getElementById('pCostCult').value,
+    labour_cost: document.getElementById('pCostLab').value,
+    irrigation_cost: document.getElementById('pCostIrr').value,
+    transportation_cost: document.getElementById('pCostTrans').value,
+    storage_cost: document.getElementById('pCostStor').value
+  };
+
+  try {
+    const resp = await fetch('/api/market-profit/calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await resp.json();
+
+    document.getElementById('resProfitStatus').textContent = `Net Profit: ₹${d.net_profit.toLocaleString()}`;
+    document.getElementById('resMargin').textContent = `Margin: ${d.profit_margin_pct}%`;
+    document.getElementById('resTotalCost').textContent = `₹${d.total_cost.toLocaleString()}`;
+    document.getElementById('resTotalRev').textContent = `₹${d.total_revenue.toLocaleString()}`;
+    document.getElementById('resBreakEven').textContent = `₹${d.break_even_price} / Qtl`;
+
+    // Re-render cost breakdown
+    const list = document.getElementById('costBreakdownList');
+    list.innerHTML = '';
+    for (const [k, v] of Object.entries(d.cost_breakdown)) {
+      list.innerHTML += `
+        <div class="d-flex justify-content-between small mb-2">
+          <span>${k}:</span>
+          <strong>₹${v.amount.toLocaleString()} (${v.pct}%)</strong>
+        </div>
+        <div class="progress mb-3 rounded-pill" style="height: 8px;">
+          <div class="progress-bar bg-success" style="width: ${v.pct}%;"></div>
+        </div>
+      `;
+    }
+  } catch (err) {
+    alert("Error calculating farm profit.");
+  }
+});
+
+async function askMarketAI() {
+  const query = document.getElementById('marketAIQuery').value.trim();
+  if (!query) {
+    alert("Please enter a question.");
+    return;
+  }
+  const crop = document.getElementById('pCrop').value;
+  const resCard = document.getElementById('marketAIRes');
+  const resText = document.getElementById('marketAIText');
+  resCard.classList.remove('d-none');
+  resText.innerHTML = "<em>Analyzing market dynamics with Gemini 3.5...</em>";
+
+  try {
+    const resp = await fetch('/api/market-profit/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query, crop: crop })
+    });
+    const d = await resp.json();
+    resText.textContent = d.answer;
+  } catch (err) {
+    resText.textContent = "Unable to connect to market analyst right now.";
+  }
+}
+</script>
+{% endblock %}

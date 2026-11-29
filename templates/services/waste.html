@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Farm Waste-to-Value – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 05</span>
+      <h2 class="mb-0">♻️ Farm Waste-to-Value Intelligence</h2>
+      <p class="text-muted small">Multi-objective decision engine for crop residue utilization, composting, and biochar.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic Optimization</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Residue Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Evaluate Crop Residue</h4>
+        <form id="wasteForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Crop</label>
+            <select id="cropName" class="form-select" required>
+              <option value="Paddy" selected>Paddy / Rice</option>
+              <option value="Sugarcane">Sugarcane</option>
+              <option value="Coconut">Coconut</option>
+              <option value="Cotton">Cotton</option>
+              <option value="Maize">Maize / Corn</option>
+              <option value="Banana">Banana</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Residue Type</label>
+            <select id="residueType" class="form-select">
+              <option value="Paddy Straw" selected>Paddy Straw / Stubble</option>
+              <option value="Sugarcane Trash">Sugarcane Dry Leaves / Trash</option>
+              <option value="Coconut Coir">Coconut Husk & Coir Pith</option>
+              <option value="Cotton Stalks">Woody Cotton Stalks</option>
+              <option value="Maize Cobs">Maize Cobs & Dry Stover</option>
+              <option value="Banana Pseudostem">Banana Pseudostem & Foliage</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Quantity (kg)</label>
+              <input type="number" id="qtyKg" class="form-control" value="2500" min="50" step="50" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Moisture Level (%)</label>
+              <input type="number" id="moisturePct" class="form-control" value="28" min="5" max="80" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Run Multi-Objective Optimization
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Optimization Result Card -->
+    <div class="col-lg-7">
+      <div id="wasteResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Recommended Utilization</h4>
+          <span id="bestMethodBadge" class="badge rounded-pill px-3 py-2 fs-6 bg-success">Composting</span>
+        </div>
+        <p class="text-muted small mb-3">
+          Optimization score: <strong id="bestScore">91/100</strong> (Balanced for Profit, Feasibility, and Eco-Impact).
+        </p>
+
+        <!-- Method Comparison Table -->
+        <h6 class="fw-bold text-dark mb-2">Multi-Criteria Option Comparison:</h6>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered align-middle text-center small" id="optionsComparisonTable">
+            <thead class="table-light">
+              <tr>
+                <th>Method</th>
+                <th>Score</th>
+                <th>Est. Cost</th>
+                <th>Est. Revenue</th>
+                <th>Feasibility</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 border small mb-2 text-muted">
+          <strong>Commercial Buyer Status:</strong> <span id="buyerStatusText"></span>
+        </div>
+      </div>
+
+      <!-- Logged Residues Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Farm Residue Inventory</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="wasteTable">
+            <thead class="table-light">
+              <tr>
+                <th>Residue & Crop</th>
+                <th>Quantity</th>
+                <th>Recommended</th>
+                <th>Est. Value</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in residues %}
+              <tr id="res-row-{{ r.residue_id }}">
+                <td><strong>{{ r.residue_type }}</strong><div class="small text-muted">{{ r.crop_name }}</div></td>
+                <td>{{ r.quantity_kg }} kg</td>
+                <td><span class="badge bg-success rounded-pill">{{ r.recommended_utilization }}</span></td>
+                <td>Rs. {{ r.estimated_market_value }}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteResidue({{ r.residue_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyResRow"><td colspan="5" class="text-center text-muted py-3">No farm residues logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("wasteForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    crop_name: document.getElementById("cropName").value,
+    residue_type: document.getElementById("residueType").value,
+    residue_quantity_kg: document.getElementById("qtyKg").value,
+    moisture_percentage: document.getElementById("moisturePct").value,
+    location: "Pollachi"
+  };
+
+  try {
+    const res = await fetch("/api/waste", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const w = result.evaluation;
+      document.getElementById("wasteResultCard").style.display = "block";
+      document.getElementById("bestMethodBadge").textContent = w.recommended_method;
+      document.getElementById("bestScore").textContent = `${w.recommendation_score}/100`;
+      document.getElementById("buyerStatusText").textContent = w.buyer_status;
+
+      const tbody = document.querySelector("#optionsComparisonTable tbody");
+      tbody.innerHTML = "";
+      w.all_options.forEach(opt => {
+        const tr = document.createElement("tr");
+        tr.className = opt.method === w.recommended_method ? "table-success fw-bold" : "";
+        tr.innerHTML = `
+          <td class="text-start">${opt.method}</td>
+          <td>${opt.composite_score}</td>
+          <td>${opt.estimated_cost_inr}</td>
+          <td>${opt.estimated_revenue_inr}</td>
+          <td>${opt.feasibility_rating}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const emptyRow = document.getElementById("emptyResRow");
+      if (emptyRow) emptyRow.remove();
+
+      const mainTbody = document.querySelector("#wasteTable tbody");
+      const mainTr = document.createElement("tr");
+      mainTr.id = `res-row-${result.residue_id}`;
+      mainTr.innerHTML = `
+        <td><strong>${w.residue_type}</strong><div class="small text-muted">${w.crop_name}</div></td>
+        <td>${data.residue_quantity_kg} kg</td>
+        <td><span class="badge bg-success rounded-pill">${w.recommended_method}</span></td>
+        <td>Rs. ${Math.round(data.residue_quantity_kg * 2.2)}</td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteResidue(${result.residue_id})">Delete</button></td>
+      `;
+      mainTbody.prepend(mainTr);
+    }
+  } catch (err) {
+    alert("Optimization request failed.");
+  }
+});
+
+async function deleteResidue(id) {
+  if (!confirm("Delete this residue record?")) return;
+  try {
+    const res = await fetch(`/api/waste/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`res-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

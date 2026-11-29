@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}PMFBY Crop Insurance Payouts – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('benefits.tracking') }}" class="text-success text-decoration-none">Farmer Benefits</a></li>
+          <li class="breadcrumb-item active" aria-current="page">PMFBY Insurance Claim</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);">
+        <i class="fa-solid fa-shield-halved text-success me-2"></i> Pradhan Mantri Fasal Bima Yojana (PMFBY)
+      </h2>
+      <p class="text-muted small mb-0">Claim filing assistance for localized natural calamities, post-harvest losses, and prevented sowing.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="https://pmfby.gov.in" target="_blank" class="btn btn-outline-success btn-sm rounded-pill px-3 py-2">
+        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Official PMFBY Portal
+      </a>
+      <a href="{{ url_for('benefits.tracking') }}" class="btn btn-success btn-sm rounded-pill px-3 py-2" style="background:#15803D;">
+        <i class="fa-solid fa-list-check me-1"></i> Track Claims
+      </a>
+    </div>
+  </div>
+
+  <!-- STATUTORY 72-HOUR ALERT -->
+  <div class="alert alert-warning rounded-4 shadow-sm border-warning mb-4" role="alert">
+    <div class="d-flex align-items-start gap-3">
+      <i class="fa-solid fa-clock-rotate-left fs-3 text-warning mt-1"></i>
+      <div>
+        <h5 class="fw-bold mb-1">Crucial PMFBY Timeline: Intimate Within 72 Hours</h5>
+        <p class="small mb-0" style="line-height: 1.5;">
+          Under PMFBY guidelines, localized calamities (waterlogging, hailstorm, landslide, cloudburst) must be reported within <strong>72 hours of damage</strong>. SmartFarm 360 pre-fills your claim application with verified profile data and attached evidence for rapid processing.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- MAIN APPLICATION FORM -->
+    <div class="col-lg-8">
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-file-pen text-success me-2"></i> Insurance Claim Application Form
+          </h4>
+          {% if draft %}
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Draft #{{ draft.reference_number }}</span>
+          {% else %}
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Pre-filled from Profile</span>
+          {% endif %}
+        </div>
+
+        <form id="pmfbyForm">
+          <input type="hidden" name="scheme_type" value="pmfby">
+          <input type="hidden" name="scheme_name" value="Pradhan Mantri Fasal Bima Yojana (PMFBY)">
+          <input type="hidden" name="government_portal_url" value="https://pmfby.gov.in">
+          {% if draft %}
+            <input type="hidden" name="application_id" value="{{ draft.application_id }}">
+          {% endif %}
+
+          <!-- Section 1: Farmer & Land Holding -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">1. Farmer & Insured Land Holding</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Farmer Name</label>
+              <input type="text" name="applicant_name" class="form-control" value="{{ draft.applicant_name if draft else profile.full_name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Mobile Phone (Aadhaar Linked)</label>
+              <input type="tel" name="phone" class="form-control" value="{{ draft.phone if draft else profile.phone }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">State</label>
+              <input type="text" name="state" class="form-control" value="{{ draft.state if draft else profile.state }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">District</label>
+              <input type="text" name="district" class="form-control" value="{{ draft.district if draft else profile.district }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Village / Revenue Circle</label>
+              <input type="text" name="village" class="form-control" value="{{ draft.village if draft else profile.village }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Total Land Area (Acres)</label>
+              <input type="number" step="0.1" name="land_size_acres" class="form-control" value="{{ draft.land_size_acres if draft else profile.land_size_acres }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Land Ownership</label>
+              <select name="ownership_type" class="form-select">
+                <option value="Owned" {% if (draft.ownership_type if draft else profile.ownership_type) == 'Owned' %}selected{% endif %}>Owned Farmer</option>
+                <option value="Tenant / Leased" {% if (draft.ownership_type if draft else profile.ownership_type) == 'Leased' %}selected{% endif %}>Tenant / Sharecropper</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 2: Crop Damage Assessment -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">2. Calamity & Crop Loss Assessment</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Insured Crop Name</label>
+              <input type="text" name="crop_name" class="form-control" value="{{ draft.crop_name if draft else (profile.preferred_crops.split(',')[0] if profile.preferred_crops else 'Tomato') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Crop Variety</label>
+              <input type="text" name="crop_variety" class="form-control" value="{{ draft.crop_variety if draft else 'Hybrid Variety' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Date of Calamity / Damage</label>
+              <input type="date" name="damage_date" class="form-control" value="{{ draft.damage_date if draft else '' }}" id="pmfbyDate" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Calamity / Damage Reason</label>
+              <select name="damage_reason" class="form-select" required>
+                <option value="Heavy Rainfall & Waterlogging" {% if draft and draft.damage_reason == 'Heavy Rainfall & Waterlogging' %}selected{% endif %}>Heavy Unseasonal Rainfall & Waterlogging</option>
+                <option value="Severe Drought / Moisture Stress" {% if draft and draft.damage_reason == 'Severe Drought / Moisture Stress' %}selected{% endif %}>Severe Drought / Moisture Stress</option>
+                <option value="Hailstorm Damage" {% if draft and draft.damage_reason == 'Hailstorm Damage' %}selected{% endif %}>Hailstorm Damage</option>
+                <option value="Pest Infestation / Epiphytotic" {% if draft and draft.damage_reason == 'Pest Infestation / Epiphytotic' %}selected{% endif %}>Widespread Pest Attack (Post-sowing)</option>
+                <option value="Cyclone / Windstorm" {% if draft and draft.damage_reason == 'Cyclone / Windstorm' %}selected{% endif %}>Cyclone / High-speed Wind Lodging</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Affected Area (Acres)</label>
+              <input type="number" step="0.1" name="affected_area_acres" class="form-control" value="{{ draft.affected_area_acres if draft else 2.0 }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Estimated Loss Percentage (%)</label>
+              <input type="number" step="1" name="damage_percentage" class="form-control" value="{{ draft.damage_percentage if draft else 45 }}" min="1" max="100" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Estimated Loss Amount (₹)</label>
+              <input type="number" step="500" name="estimated_loss_inr" class="form-control" value="{{ draft.estimated_loss_inr if draft else 45000 }}" required>
+            </div>
+          </div>
+
+          <!-- Section 3: Bank Details for Claim Payout -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">3. Aadhaar-Seeded Bank Account for Direct Payout</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Bank Name</label>
+              <input type="text" name="bank_name" class="form-control" value="{{ draft.bank_name if draft else 'State Bank of India' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Branch Name</label>
+              <input type="text" name="branch_name" class="form-control" value="{{ draft.branch_name if draft else (profile.district ~ ' Agricultural Branch') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Bank Account Number</label>
+              <input type="text" name="account_number_masked" class="form-control" value="{{ draft.account_number_masked if draft else 'XXXXXX3821' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">IFSC Code</label>
+              <input type="text" name="ifsc_code" class="form-control" value="{{ draft.ifsc_code if draft else 'SBIN0001248' }}" required>
+            </div>
+          </div>
+
+          <!-- Section 4: Document & Evidence Upload -->
+          <h6 class="fw-bold text-success border-bottom pb-2 mb-3">4. Supporting Evidence (Photographs, Videos, Land Documents)</h6>
+          <div class="p-3 rounded-4 bg-light mb-4 border">
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-bold mb-1">Select File (Photo / Video / PDF)</label>
+                <input type="file" id="fileUploadInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Evidence Type</label>
+                <select id="fileCategorySelect" class="form-select form-select-sm">
+                  <option value="photo">Field Damage Photograph</option>
+                  <option value="video">Field Inspection Video Clip</option>
+                  <option value="document">Land Record (Patta / 7-12 / Khata)</option>
+                  <option value="document">Bank Passbook / Sowing Certificate</option>
+                </select>
+              </div>
+              <div class="col-md-3 pt-md-3">
+                <button type="button" class="btn btn-outline-success btn-sm w-100 rounded-pill py-2" onclick="uploadEvidence()">
+                  <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload File
+                </button>
+              </div>
+            </div>
+
+            <!-- Uploaded Evidence List Container -->
+            <div id="uploadedEvidenceList" class="d-flex flex-wrap gap-2 pt-2">
+              <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-image text-success"></i> damage_proof_field.webp (89 KB)
+              </span>
+              <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-danger"></i> patta_chitta_record.pdf (412 KB)
+              </span>
+            </div>
+            <input type="hidden" name="documents_json" id="documentsJsonInput" value='[{"name":"damage_proof_field.webp","type":"photo","url":"/static/images/irrigation_drip_field.webp"},{"name":"patta_chitta_record.pdf","type":"document","url":"#"}]'>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-3">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="saveApplication('draft')">
+              <i class="fa-solid fa-bookmark me-1"></i> Save as Draft
+            </button>
+            <button type="button" class="btn btn-success rounded-pill px-5 py-2 fw-bold" style="background:#15803D;" onclick="saveApplication('submit')">
+              <i class="fa-solid fa-paper-plane me-2"></i> Submit PMFBY Claim Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SIDEBAR: SCHEME INFORMATION & CHECKLIST -->
+    <div class="col-lg-4">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+        <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+          <i class="fa-solid fa-circle-info text-success me-2"></i> PMFBY Scheme Highlights
+        </h5>
+        <ul class="list-unstyled small text-secondary mb-0">
+          <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> <strong>Farmer Premium:</strong> Kharif crops: 2%, Rabi crops: 1.5%, Commercial / Horticultural crops: 5%.</li>
+          <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> <strong>Calamity Coverage:</strong> Drought, dry spells, flood, inundation, pests/diseases, landslide, unseasonal storm.</li>
+          <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> <strong>Survey Process:</strong> Joint survey by Insurance Company & State Agriculture Dept.</li>
+          <li class="mb-0"><i class="fa-solid fa-check text-success me-2"></i> <strong>Direct Settlement:</strong> Direct Benefit Transfer (DBT) into farmer's bank account.</li>
+        </ul>
+      </div>
+
+      <div class="card border-0 rounded-4 shadow-sm p-4 text-white" style="background: linear-gradient(135deg, #072B15, #0F5B2A);">
+        <h5 class="fw-bold mb-2">Need Voice or Text Help?</h5>
+        <p class="small text-white-50 mb-3">Ask our AI chatbot in English, Tamil, Hindi, or Telugu about document requirements or claim status.</p>
+        <button class="btn btn-warning rounded-pill w-100 py-2 fw-bold text-dark" onclick="window.smartFarmVoice.openVoiceModal()">
+          🎙️ Speak with Agri AI Assistant
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const dInput = document.getElementById("pmfbyDate");
+  if (dInput && !dInput.value) {
+    const today = new Date().toISOString().split('T')[0];
+    dInput.value = today;
+  }
+});
+
+let attachedDocs = [];
+try {
+  const existing = document.getElementById("documentsJsonInput").value;
+  if (existing) attachedDocs = JSON.parse(existing);
+} catch (e) { attachedDocs = []; }
+
+async function uploadEvidence() {
+  const fileInput = document.getElementById("fileUploadInput");
+  const catSelect = document.getElementById("fileCategorySelect");
+  if (!fileInput.files || fileInput.files.length === 0) {
+    alert("Please select a file to upload.");
+    return;
+  }
+  const file = fileInput.files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("doc_type", catSelect.value);
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Uploading...';
+
+  try {
+    const resp = await fetch("/api/benefits/upload-document", {
+      method: "POST",
+      body: formData
+    });
+    const data = await resp.json();
+    if (data.status === "success") {
+      attachedDocs.push({
+        name: data.file_name,
+        url: data.file_url,
+        type: data.doc_type,
+        size_kb: data.size_kb
+      });
+      document.getElementById("documentsJsonInput").value = JSON.stringify(attachedDocs);
+      renderEvidenceList();
+      fileInput.value = "";
+      alert("Evidence file uploaded successfully!");
+    } else {
+      alert("Upload failed: " + data.message);
+    }
+  } catch (err) {
+    alert("Upload network error.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload File';
+  }
+}
+
+function renderEvidenceList() {
+  const list = document.getElementById("uploadedEvidenceList");
+  list.innerHTML = "";
+  attachedDocs.forEach(d => {
+    const icon = d.type === "photo" ? "fa-image text-success" : (d.type === "video" ? "fa-video text-primary" : "fa-file-pdf text-danger");
+    list.innerHTML += `
+      <span class="badge bg-white text-dark border p-2 rounded-3 d-flex align-items-center gap-2">
+        <i class="fa-solid ${icon}"></i> ${d.name} (${d.size_kb || 50} KB)
+      </span>
+    `;
+  });
+}
+
+async function saveApplication(actionType) {
+  const form = document.getElementById("pmfbyForm");
+  const formData = new FormData(form);
+  formData.append("action_type", actionType);
+
+  try {
+    const resp = await fetch("/api/benefits/apply", {
+      method: "POST",
+      body: formData
+    });
+    const result = await resp.json();
+    if (result.status === "success") {
+      alert(result.message);
+      window.location.href = result.redirect_url;
+    } else {
+      alert("Submission error: " + result.message);
+    }
+  } catch (err) {
+    alert("Network error submitting application.");
+  }
+}
+</script>
+{% endblock %}

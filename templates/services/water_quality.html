@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Water Quality Intelligence – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1 rounded-pill mb-1">SERVICE MODULE 08</span>
+      <h2 class="mb-0">💧 Water Quality Intelligence</h2>
+      <p class="text-muted small">Borewell and canal pH, electrical conductivity salinity screening, and crop suitability notes.</p>
+    </div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Demo / Synthetic AI Model</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Water Reading Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Test Irrigation Water Sample</h4>
+        <form id="waterForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Water Source</label>
+            <select id="waterSource" class="form-select" required>
+              <option value="Borewell" selected>Borewell / Deep Tubewell</option>
+              <option value="Canal">Irrigation Canal (PAP Basin)</option>
+              <option value="Open Well">Open Farm Well</option>
+              <option value="Farm Pond">Rainwater Farm Pond</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Target Crop</label>
+            <select id="cropName" class="form-select">
+              <option value="Tomato" selected>Tomato (Salt Sensitive)</option>
+              <option value="Coconut">Coconut (Moderate Salt Tolerance)</option>
+              <option value="Paddy">Paddy / Rice (Moderate)</option>
+              <option value="Sugarcane">Sugarcane</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">pH Level (6.5 - 8.5)</label>
+              <input type="number" id="waterPh" class="form-control" value="7.4" step="0.1" min="3.0" max="11.0" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">EC (dS/m)</label>
+              <input type="number" id="waterEc" class="form-control" value="1.8" step="0.1" min="0.1" max="8.0" required>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small">TDS (mg/L / ppm)</label>
+              <input type="number" id="waterTds" class="form-control" value="850" min="50" max="4000" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Sodium Level (mg/L)</label>
+              <input type="number" id="waterSodium" class="form-control" value="95" min="5" max="500" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-pill-green w-100 justify-content-center">
+            Assess Water Suitability
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Diagnostic Result Card -->
+    <div class="col-lg-7">
+      <div id="waterResultCard" class="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0 fw-bold">Agronomic Water Assessment</h4>
+          <span id="waterQualityBadge" class="badge rounded-pill px-3 py-2 fs-6">Quality: Good</span>
+        </div>
+        <p id="waterAdvice" class="mb-3" style="font-size:17px;"></p>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Crop Stress Level</span>
+            <strong id="stressDisplay" class="fs-5 text-success">Safe</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Salinity Risk</span>
+            <strong id="salinityDisplay" class="fs-5 text-warning">Moderate</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded-3 border">
+            <span class="small text-muted d-block">Model Confidence</span>
+            <strong id="waterConfDisplay" class="fs-5 text-primary">94%</strong>
+          </div>
+        </div>
+
+        <div id="reasonsListBox" class="p-3 bg-light rounded-3 border small mb-2"></div>
+
+        <div class="p-3 bg-light rounded-3 border small text-muted">
+          <em>Laboratory Notice: Portable EC/pH probes provide screening. For comprehensive safety assurance including heavy metals and biological pathogens, test sample at an accredited agricultural laboratory annually.</em>
+        </div>
+      </div>
+
+      <!-- Readings Table -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <h4 class="mb-3 fw-bold">Water Source Test History</h4>
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="waterTable">
+            <thead class="table-light">
+              <tr>
+                <th>Source</th>
+                <th>pH / EC</th>
+                <th>TDS</th>
+                <th>Category</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in readings %}
+              <tr id="water-row-{{ r.reading_id }}">
+                <td><strong>{{ r.water_source }}</strong></td>
+                <td>pH {{ r.water_ph }} • EC {{ r.electrical_conductivity }} dS/m</td>
+                <td>{{ r.total_dissolved_solids }} ppm</td>
+                <td>
+                  <span class="badge {% if r.water_quality_category in ['Poor', 'Unsuitable'] %}bg-danger{% elif r.water_quality_category == 'Fair' %}bg-warning text-dark{% else %}bg-success{% endif %} rounded-pill">
+                    {{ r.water_quality_category }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteWater({{ r.reading_id }})">Delete</button>
+                </td>
+              </tr>
+              {% else %}
+              <tr id="emptyWaterRow"><td colspan="5" class="text-center text-muted py-3">No water quality readings logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("waterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    water_source: document.getElementById("waterSource").value,
+    crop_name: document.getElementById("cropName").value,
+    water_ph: document.getElementById("waterPh").value,
+    electrical_conductivity: document.getElementById("waterEc").value,
+    total_dissolved_solids: document.getElementById("waterTds").value,
+    sodium_level: document.getElementById("waterSodium").value
+  };
+
+  try {
+    const res = await fetch("/api/water", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      const a = result.assessment;
+      document.getElementById("waterResultCard").style.display = "block";
+      document.getElementById("waterAdvice").textContent = a.action_advice;
+      document.getElementById("stressDisplay").textContent = a.crop_specific_risk;
+      document.getElementById("salinityDisplay").textContent = a.electrical_conductivity > 2.0 ? "High" : "Moderate";
+      document.getElementById("waterConfDisplay").textContent = `${Math.round(a.confidence * 100)}%`;
+
+      const badge = document.getElementById("waterQualityBadge");
+      badge.textContent = `Quality: ${a.water_quality_category}`;
+      badge.className = `badge rounded-pill px-3 py-2 fs-6 ${a.water_quality_category === 'Poor' || a.water_quality_category === 'Unsuitable' ? 'bg-danger' : (a.water_quality_category === 'Fair' ? 'bg-warning text-dark' : 'bg-success')}`;
+
+      const reasonsBox = document.getElementById("reasonsListBox");
+      if (a.diagnostic_reasons && a.diagnostic_reasons.length > 0) {
+        reasonsBox.innerHTML = `<strong>Diagnostic Observations:</strong><ul class="mb-0 mt-1 ps-3">` +
+          a.diagnostic_reasons.map(r => `<li>${r}</li>`).join("") + `</ul>`;
+      } else {
+        reasonsBox.innerHTML = `<strong>Diagnostic Observations:</strong> All tested parameters are within standard FAO irrigation guidelines.`;
+      }
+
+      const emptyRow = document.getElementById("emptyWaterRow");
+      if (emptyRow) emptyRow.remove();
+
+      const tbody = document.querySelector("#waterTable tbody");
+      const tr = document.createElement("tr");
+      tr.id = `water-row-${result.reading_id}`;
+      tr.innerHTML = `
+        <td><strong>${a.water_source}</strong></td>
+        <td>pH ${a.water_ph} • EC ${a.electrical_conductivity} dS/m</td>
+        <td>${a.total_dissolved_solids} ppm</td>
+        <td><span class="badge ${a.water_quality_category === 'Poor' ? 'bg-danger' : 'bg-success'} rounded-pill">${a.water_quality_category}</span></td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteWater(${result.reading_id})">Delete</button></td>
+      `;
+      tbody.prepend(tr);
+    }
+  } catch (err) {
+    alert("Water assessment failed.");
+  }
+});
+
+async function deleteWater(id) {
+  if (!confirm("Delete this water quality record?")) return;
+  try {
+    const res = await fetch(`/api/water/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const row = document.getElementById(`water-row-${id}`);
+      if (row) row.remove();
+    }
+  } catch (err) {
+    alert("Delete failed.");
+  }
+}
+</script>
+{% endblock %}

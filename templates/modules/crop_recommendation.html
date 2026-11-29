@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}AI Crop Recommendation – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">AI Crop Recommendation</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-seedling text-success me-2"></i> AI Crop Recommendation Engine</h2>
+      <p class="text-muted small mb-0">Multi-factor agronomic analysis based on soil nutrients, pH, soil texture, rainfall forecast, and seasonal suitability.</p>
+    </div>
+    <div>
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-microchip me-1"></i> ICAR & TNAU Agronomic Rules
+      </span>
+    </div>
+  </div>
+
+  <!-- Top Agronomic Soil Testing Banner -->
+  <div class="card border-0 rounded-4 overflow-hidden mb-4 shadow-sm" style="max-height: 180px; position: relative;">
+    <img src="{{ url_for('static', filename='images/soil_testing_lab.webp') }}" alt="Agronomic Soil Testing & Field Chemistry" style="width: 100%; height: 180px; object-fit: cover; object-position: center 35%;">
+    <div class="card-img-overlay d-flex align-items-center" style="background: linear-gradient(90deg, rgba(7, 43, 21, 0.88) 0%, rgba(15, 91, 42, 0.65) 60%, rgba(0,0,0,0.15) 100%);">
+      <div class="text-white px-3">
+        <h4 class="fw-bold mb-1"><i class="fa-solid fa-flask-vial text-warning me-2"></i> Precision Soil Chemistry & Agro-Climatic Matching</h4>
+        <p class="mb-0 text-white-50 small">Calibrated against ICAR & TNAU agronomic benchmarks to maximize farmer yield, water economy, and soil health.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- INPUT FORM CARD -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 shadow-sm">
+        <div class="card-header bg-white border-bottom p-3">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-flask-vial text-success me-2"></i> Soil & Location Parameters</h5>
+        </div>
+        <div class="card-body p-4">
+          <form id="cropRecForm">
+            <!-- Soil Nutrients (NPK) -->
+            <h6 class="fw-bold text-success mb-3 border-bottom pb-2">1. Soil Nutrients (kg/ha)</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-4">
+                <label class="form-label small fw-bold">Nitrogen (N)</label>
+                <input type="number" class="form-control form-control-sm" id="inpN" value="70" min="5" max="300" required>
+                <small class="text-muted" style="font-size: 0.7rem;">Ref: 60-120</small>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Phosphorus (P)</label>
+                <input type="number" class="form-control form-control-sm" id="inpP" value="35" min="5" max="150" required>
+                <small class="text-muted" style="font-size: 0.7rem;">Ref: 25-60</small>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Potassium (K)</label>
+                <input type="number" class="form-control form-control-sm" id="inpK" value="180" min="20" max="450" required>
+                <small class="text-muted" style="font-size: 0.7rem;">Ref: 120-250</small>
+              </div>
+            </div>
+
+            <!-- Soil Properties -->
+            <h6 class="fw-bold text-success mb-3 border-bottom pb-2">2. Soil Properties</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Soil pH</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="inpPH" value="6.8" min="4.0" max="9.5" required>
+                <small class="text-muted" style="font-size: 0.7rem;">Optimal: 6.0 – 7.5</small>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Soil Type</label>
+                <select class="form-select form-select-sm" id="inpSoilType">
+                  <option value="Clay Loam" selected>Clay Loam</option>
+                  <option value="Red Loamy">Red Loamy</option>
+                  <option value="Black Cotton">Black Cotton</option>
+                  <option value="Sandy Loam">Sandy Loam</option>
+                  <option value="Alluvial">Alluvial</option>
+                </select>
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Soil Moisture (%)</label>
+                <input type="number" class="form-control form-control-sm" id="inpMoisture" value="35" min="5" max="85">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Organic Carbon (%)</label>
+                <input type="number" step="0.05" class="form-control form-control-sm" id="inpOC" value="0.65" min="0.1" max="2.0">
+              </div>
+            </div>
+
+            <!-- Season & Location -->
+            <h6 class="fw-bold text-success mb-3 border-bottom pb-2">3. Season & Location</h6>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Agricultural Season</label>
+                <select class="form-select form-select-sm" id="inpSeason">
+                  <option value="Kharif" selected>Kharif (Monsoon)</option>
+                  <option value="Rabi">Rabi (Winter)</option>
+                  <option value="Zaid">Zaid (Summer)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">State</label>
+                <input type="text" class="form-control form-control-sm" id="inpState" value="{{ farmer.state if farmer and farmer.state else 'Tamil Nadu' }}">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">District</label>
+                <input type="text" class="form-control form-control-sm" id="inpDistrict" value="{{ farmer.district if farmer and farmer.district else 'Coimbatore' }}">
+              </div>
+              <div class="col-6 mt-2">
+                <label class="form-label small fw-bold">Village</label>
+                <input type="text" class="form-control form-control-sm" id="inpVillage" value="{{ farmer.village if farmer and farmer.village else 'Pollachi' }}">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold" id="btnSubmitRec">
+              <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Analyze & Recommend Crops
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS DISPLAY -->
+    <div class="col-lg-7">
+      <!-- Loading State -->
+      <div id="recLoading" class="text-center py-5 d-none">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="text-muted mt-2 fw-semibold">Evaluating soil nutrients, climate forecast, and agronomic compatibility...</p>
+      </div>
+
+      <!-- Results Container -->
+      <div id="recResultsContainer">
+        <!-- Initial Guidance Card -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 text-center mb-4 bg-white" id="initialPromptCard">
+          <div class="display-6 text-success mb-2">🌾</div>
+          <h5 class="fw-bold">Ready for Soil Agronomic Analysis</h5>
+          <p class="text-muted small mx-auto mb-3" style="max-width: 450px;">
+            Click <strong>"Analyze & Recommend Crops"</strong> to calculate compatibility scores for your field and view top crop choices, yield ranges, and cultivation risks.
+          </p>
+          <div class="d-flex justify-content-center gap-2">
+            <span class="badge bg-light text-dark border p-2">NPK Validation</span>
+            <span class="badge bg-light text-dark border p-2">Open-Meteo Weather Synced</span>
+            <span class="badge bg-light text-dark border p-2">ICAR Calibrated</span>
+          </div>
+        </div>
+
+        <!-- Rendered Results Target -->
+        <div id="resultsContent" class="d-none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentRecData = null;
+
+document.getElementById('cropRecForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const payload = {
+    nitrogen: document.getElementById('inpN').value,
+    phosphorus: document.getElementById('inpP').value,
+    potassium: document.getElementById('inpK').value,
+    ph: document.getElementById('inpPH').value,
+    soil_type: document.getElementById('inpSoilType').value,
+    moisture: document.getElementById('inpMoisture').value,
+    organic_carbon: document.getElementById('inpOC').value,
+    season: document.getElementById('inpSeason').value,
+    state: document.getElementById('inpState').value,
+    district: document.getElementById('inpDistrict').value,
+    village: document.getElementById('inpVillage').value
+  };
+
+  const loadEl = document.getElementById('recLoading');
+  const initialCard = document.getElementById('initialPromptCard');
+  const resContent = document.getElementById('resultsContent');
+  
+  loadEl.classList.remove('d-none');
+  initialCard.classList.add('d-none');
+  resContent.classList.add('d-none');
+
+  try {
+    const resp = await fetch('/api/crop-recommendation/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    currentRecData = data;
+    renderResults(data);
+  } catch (err) {
+    alert("Error calculating recommendations. Please try again.");
+  } finally {
+    loadEl.classList.add('d-none');
+    resContent.classList.remove('d-none');
+  }
+});
+
+function renderResults(data) {
+  const container = document.getElementById('resultsContent');
+  const crops = data.recommended_crops || [];
+  
+  let html = `
+    <!-- Weather & Soil Snapshot -->
+    <div class="card border-0 rounded-4 shadow-sm p-3 mb-3" style="background: linear-gradient(135deg, #F0FDF4, #DCFCE7);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <span class="badge bg-success text-white px-2 py-1 rounded-pill mb-1">Agronomic Status</span>
+          <h6 class="fw-bold mb-0 text-success">${data.location_analyzed.village}, ${data.location_analyzed.district} (${data.season_analyzed})</h6>
+          <small class="text-muted">Weather: ${data.weather_snapshot.temperature}°C, ${data.weather_snapshot.humidity}% RH, Rain: ${data.weather_snapshot.rainfall_forecast_mm} mm</small>
+        </div>
+        <button class="btn btn-sm btn-dark rounded-pill px-3" onclick="explainWithGemini()">
+          <i class="fa-solid fa-brain text-warning me-1"></i> Gemini AI Explanation
+        </button>
+      </div>
+    </div>
+
+    <!-- Gemini AI Explanation Box (Hidden initially until requested or auto) -->
+    <div id="geminiExplBox" class="card border-0 rounded-4 shadow-sm p-3 mb-3 d-none" style="background: #FFFBEB; border-left: 4px solid #F59E0B !important;">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="fs-5">🤖</span>
+        <h6 class="fw-bold mb-0 text-dark">Personalized Gemini AI Advice</h6>
+      </div>
+      <p id="geminiExplText" class="small text-dark mb-0" style="line-height: 1.6; white-space: pre-line;"></p>
+    </div>
+
+    <h5 class="fw-bold text-dark mb-3">Top 5 Recommended Crops</h5>
+  `;
+
+  crops.forEach((c, idx) => {
+    const badgeColor = c.suitability_score >= 85 ? 'bg-success' : 'bg-primary';
+    const rawImg = c.image || 'crop_rice.webp';
+    const imgSrc = rawImg.startsWith('/') ? rawImg : ('/static/images/' + rawImg);
+    html += `
+      <div class="card border-0 rounded-4 shadow-sm mb-3 overflow-hidden">
+        <div class="row g-0">
+          <div class="col-md-4">
+            <img src="${imgSrc}" class="img-fluid h-100 w-100" style="object-fit: cover; min-height: 180px;" alt="${c.crop}">
+          </div>
+          <div class="col-md-8">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h5 class="fw-bold mb-1 text-dark">#${c.rank} ${c.crop}</h5>
+                  <span class="badge ${badgeColor} text-white px-2 py-1 rounded-pill">Score: ${c.suitability_score}% Suitability</span>
+                </div>
+                <div class="text-end">
+                  <span class="badge bg-light text-dark border">Duration: ${c.duration_days} days</span>
+                </div>
+              </div>
+
+              <div class="row g-2 mt-2 pt-2 border-top small text-muted">
+                <div class="col-6">
+                  <strong>Expected Yield:</strong> ${c.expected_yield_range}
+                </div>
+                <div class="col-6">
+                  <strong>Water Req:</strong> ${c.water_requirement_mm} mm
+                </div>
+                <div class="col-6">
+                  <strong>Soil Fit:</strong> ${c.soil_compatibility}
+                </div>
+                <div class="col-6">
+                  <strong>Weather Fit:</strong> ${c.weather_compatibility}
+                </div>
+              </div>
+
+              <div class="mt-2 pt-2 border-top">
+                <p class="small text-dark mb-1"><strong>Agronomic Why:</strong> ${c.suitability_reason}</p>
+                <p class="small text-danger mb-2"><strong>Cultivation Risk:</strong> ${c.cultivation_risks}</p>
+                <div class="d-flex gap-2">
+                  <a href="/cultivation-guide?crop=${c.crop.toLowerCase().split(' ')[0]}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                    View Cultivation Guide <i class="fa-solid fa-arrow-right ms-1"></i>
+                  </a>
+                  <a href="/land-planning" class="btn btn-sm btn-light rounded-pill px-3 border">
+                    Allocate Land
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+async function explainWithGemini() {
+  if (!currentRecData) return;
+  const explBox = document.getElementById('geminiExplBox');
+  const explText = document.getElementById('geminiExplText');
+  explBox.classList.remove('d-none');
+  explText.innerHTML = "<em>Consulting Gemini 3.5 Agronomic Intelligence for personalized explanation...</em>";
+
+  try {
+    const resp = await fetch('/api/crop-recommendation/explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recommendation_data: currentRecData })
+    });
+    const data = await resp.json();
+    explText.textContent = data.explanation;
+  } catch (err) {
+    explText.textContent = "Unable to fetch Gemini explanation at this moment. Please review the agronomic scores above.";
+  }
+}
+</script>
+{% endblock %}

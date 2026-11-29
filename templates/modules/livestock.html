@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Livestock and Allied Farming – SmartFarm 360{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Breadcrumb & Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('views.landing') }}" class="text-success text-decoration-none">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Livestock & Allied Farming</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0" style="color: var(--primary-forest);"><i class="fa-solid fa-cow text-success me-2"></i> Livestock & Allied Agricultural Enterprise</h2>
+      <p class="text-muted small mb-0">Scientific management for dairy cattle, buffalo, goats, poultry, freshwater aquaculture, and apiculture.</p>
+    </div>
+    <div>
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+        <i class="fa-solid fa-user-doctor me-1"></i> Scientific Animal Husbandry
+      </span>
+    </div>
+  </div>
+
+  <!-- Mandatory Veterinary Safeguard Disclaimer -->
+  <div class="alert alert-warning border-warning rounded-4 shadow-sm mb-4" role="alert">
+    <div class="d-flex align-items-start gap-2">
+      <i class="fa-solid fa-shield-cat fs-4 text-warning mt-1"></i>
+      <div>
+        <h6 class="fw-bold mb-1">Important Veterinary Care Disclaimer</h6>
+        <p class="small mb-0" style="line-height: 1.5;">
+          {{ disclaimer }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subsections Navigation Pills -->
+  <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="livestockPills">
+    <li class="nav-item">
+      <a class="nav-link rounded-pill px-4 fw-semibold {% if active_sub == 'dairy' %}active bg-success text-white{% else %}bg-white border text-dark{% endif %}" href="{{ url_for('views.livestock', sub='dairy') }}">
+        <i class="fa-solid fa-cow me-1"></i> A. Cattle & Buffalo Dairy
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link rounded-pill px-4 fw-semibold {% if active_sub == 'goat_sheep' %}active bg-success text-white{% else %}bg-white border text-dark{% endif %}" href="{{ url_for('views.livestock', sub='goat_sheep') }}">
+        <i class="fa-solid fa-paw me-1"></i> B. Goat & Sheep
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link rounded-pill px-4 fw-semibold {% if active_sub == 'poultry' %}active bg-success text-white{% else %}bg-white border text-dark{% endif %}" href="{{ url_for('views.livestock', sub='poultry') }}">
+        <i class="fa-solid fa-egg me-1"></i> C. Poultry Farming
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link rounded-pill px-4 fw-semibold {% if active_sub == 'aquaculture' %}active bg-success text-white{% else %}bg-white border text-dark{% endif %}" href="{{ url_for('views.livestock', sub='aquaculture') }}">
+        <i class="fa-solid fa-fish me-1"></i> D. Fish Farming
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link rounded-pill px-4 fw-semibold {% if active_sub == 'beekeeping' %}active bg-success text-white{% else %}bg-white border text-dark{% endif %}" href="{{ url_for('views.livestock', sub='beekeeping') }}">
+        <i class="fa-solid fa-archive me-1"></i> E. Beekeeping (Apiculture)
+      </a>
+    </li>
+  </ul>
+
+  <!-- ACTIVE SUBSECTION CONTENT -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Subsection Header Hero with Genuine Photograph -->
+      <div class="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden position-relative" style="min-height: 200px;">
+        {% set sub_img = 'livestock_dairy_cows.webp' %}
+        {% if active_sub == 'goat_sheep' %}
+          {% set sub_img = 'livestock_goats.webp' %}
+        {% elif active_sub == 'poultry' %}
+          {% set sub_img = 'livestock_poultry.webp' %}
+        {% elif active_sub == 'aquaculture' %}
+          {% set sub_img = 'livestock_fish_pond.webp' %}
+        {% elif active_sub == 'beekeeping' %}
+          {% set sub_img = 'livestock_beekeeping.webp' %}
+        {% endif %}
+        <img src="{{ url_for('static', filename='images/' + sub_img) }}" class="w-100" style="height: 200px; object-fit: cover; object-position: center 35%;" alt="{{ module.title }}">
+        <div class="card-img-overlay d-flex flex-column justify-content-end p-4" style="background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(7, 43, 21, 0.85) 60%, rgba(7, 43, 21, 0.95) 100%); color: white;">
+          <h3 class="fw-bold mb-1 text-white">{{ module.title }}</h3>
+          <p class="text-white-50 mb-0 small">{{ module.subtitle }}</p>
+        </div>
+      </div>
+
+      <!-- Content per subsection -->
+      {% if active_sub == 'dairy' %}
+        <!-- Cattle & Buffalo Breeds -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-list-check text-success me-2"></i> High Yielding Indigenous & Dairy Breeds</h5>
+          <div class="row g-3">
+            {% for b in module.breeds %}
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border h-100">
+                  <h6 class="fw-bold text-success mb-1">{{ b.name }}</h6>
+                  <span class="badge bg-secondary text-white rounded-pill mb-2">Yield: {{ b.yield }}</span>
+                  <p class="small text-muted mb-0">{{ b.desc }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Housing & Dimensions -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-warehouse text-success me-2"></i> Housing & Shed Ventilation</h5>
+          <p class="small"><strong>Housing Type:</strong> {{ module.housing.system }}</p>
+          <p class="small"><strong>Covered & Paddock Dimensions:</strong> {{ module.housing.dimensions }}</p>
+          <p class="small"><strong>Flooring & Drainage:</strong> {{ module.housing.flooring }}</p>
+          <p class="small mb-0"><strong>Ventilation & Heat Stress:</strong> {{ module.housing.ventilation }}</p>
+        </div>
+
+        <!-- Feeding & Daily Water -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-bowl-food text-success me-2"></i> Feeding & Water Requirements</h5>
+          <img src="{{ url_for('static', filename='images/livestock_feed_fodder.webp') }}" class="img-fluid rounded-3 mb-3 border shadow-sm" style="width: 100%; max-height: 180px; object-fit: cover;" alt="Livestock Green Fodder & Feed Management">
+          <div class="row g-2 small">
+            <div class="col-md-6">
+              <div class="p-2 bg-light rounded border">
+                <strong>Green Fodder:</strong> {{ module.feeding.green_fodder }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-2 bg-light rounded border">
+                <strong>Dry Fodder:</strong> {{ module.feeding.dry_fodder }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-2 bg-light rounded border">
+                <strong>Concentrate Ration:</strong> {{ module.feeding.concentrate }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-2 bg-light rounded border">
+                <strong>Daily Water Intake:</strong> <span class="badge bg-info text-white">{{ module.feeding.water_requirement }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Milking Hygiene & Vaccination -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-syringe text-danger me-2"></i> Vaccination Schedule & Disease Prevention</h5>
+          <p class="small mb-2"><strong>Clean Milking & Mastitis Control:</strong> {{ module.milking_and_health.milking_protocol }} {{ module.milking_and_health.mastitis_prevention }}</p>
+          
+          <div class="table-responsive mt-3">
+            <table class="table table-hover small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Disease Vaccine</th>
+                  <th>First Vaccination</th>
+                  <th>Booster Schedule</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for v in module.milking_and_health.vaccination_schedule %}
+                  <tr>
+                    <td class="fw-bold text-danger">{{ v.vaccine }}</td>
+                    <td>{{ v.age }}</td>
+                    <td>{{ v.booster }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      {% elif active_sub == 'goat_sheep' %}
+        <!-- Goat & Sheep Breeds -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-paw text-success me-2"></i> Meat & Milk Goat/Sheep Breeds</h5>
+          <div class="row g-3">
+            {% for b in module.breeds %}
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border h-100">
+                  <h6 class="fw-bold text-success mb-1">{{ b.name }}</h6>
+                  <span class="badge bg-secondary text-white rounded-pill mb-2">{{ b.twins }}</span>
+                  <p class="small text-muted mb-0">{{ b.desc }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Slatted Housing & Health -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-warehouse text-success me-2"></i> Elevated Slatted Floor Housing & Feeding</h5>
+          <p class="small"><strong>Housing Structure:</strong> {{ module.housing.system }} {{ module.housing.slat_details }}</p>
+          <p class="small"><strong>Disease Prevention Advantage:</strong> {{ module.housing.advantages }}</p>
+          <p class="small"><strong>Stall-Fed Ration:</strong> {{ module.feeding.stall_fed }} {{ module.feeding.concentrate_mix }}</p>
+          <p class="small mb-0"><strong>Water:</strong> {{ module.feeding.water }}</p>
+        </div>
+
+      {% elif active_sub == 'poultry' %}
+        <!-- Poultry Breeds & Brooding -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-egg text-success me-2"></i> Commercial & Native Poultry Systems</h5>
+          <div class="row g-3 mb-3">
+            {% for b in module.breeds %}
+              <div class="col-md-4">
+                <div class="p-3 bg-light rounded-3 border h-100">
+                  <h6 class="fw-bold text-dark mb-1">{{ b.name }}</h6>
+                  <span class="badge bg-success rounded-pill mb-2">{{ b.purpose }} ({{ b.cycle }})</span>
+                  <p class="small text-muted mb-0">{{ b.target }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="small"><strong>Brooding Temperature Management:</strong> {{ module.housing.brooding }}</p>
+          <p class="small"><strong>Litter & Ammonia Management:</strong> {{ module.housing.litter_management }}</p>
+          <p class="small mb-0"><strong>Biosecurity:</strong> {{ module.housing.biosecurity }}</p>
+        </div>
+
+      {% elif active_sub == 'aquaculture' %}
+        <!-- Composite Carp Aquaculture -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-fish text-info me-2"></i> Composite Freshwater Fish Culture</h5>
+          <div class="row g-3 mb-3">
+            {% for s in module.species %}
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border h-100">
+                  <h6 class="fw-bold text-primary mb-1">{{ s.name }}</h6>
+                  <p class="small mb-1"><strong>Feeding Ecological Niche:</strong> {{ s.feeding_zone }} ({{ s.food }})</p>
+                  <span class="badge bg-info text-white rounded-pill">Stocking Ratio: {{ s.stocking_ratio }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="small"><strong>Pond Sterilization & Liming:</strong> {{ module.pond_management.preparation }}</p>
+          <p class="small"><strong>Water Quality Standards:</strong> {{ module.pond_management.water_parameters }}</p>
+          <p class="small mb-0"><strong>Feeding & Aeration:</strong> {{ module.feeding.pelleted_feed }} {{ module.feeding.aeration }}</p>
+        </div>
+
+      {% elif active_sub == 'beekeeping' %}
+        <!-- Beekeeping -->
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fa-solid fa-archive text-warning me-2"></i> Scientific Apiculture Management</h5>
+          <div class="row g-3 mb-3">
+            {% for b in module.bee_species %}
+              <div class="col-md-4">
+                <div class="p-3 bg-light rounded-3 border h-100">
+                  <h6 class="fw-bold text-dark mb-1">{{ b.name }}</h6>
+                  <span class="badge bg-warning text-dark rounded-pill mb-2">{{ b.yield }}</span>
+                  <p class="small text-muted mb-0">{{ b.traits }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="small"><strong>Apiary Placement & Ant Protection:</strong> {{ module.apiary_management.placement }}</p>
+          <p class="small"><strong>Dearth Sugar Feeding:</strong> {{ module.apiary_management.dearth_feeding }}</p>
+          <p class="small mb-0"><strong>Swarming Control:</strong> {{ module.apiary_management.swarming_control }}</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- SIDEBAR: FINANCIAL CALCULATOR & GEMINI LIVESTOCK ADVISOR -->
+    <div class="col-lg-4">
+      <!-- Dairy Income Calculator (Shown when on Dairy) -->
+      {% if active_sub == 'dairy' %}
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-calculator text-success me-2"></i> Dairy Income Estimator</h5>
+          <form id="dairyCalcForm">
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Number of Cows / Buffaloes</label>
+              <input type="number" class="form-control form-control-sm" id="calcCows" value="2" min="1" max="50">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Daily Milk Yield per Cow (Litres)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" id="calcYield" value="12.0" min="2" max="35">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Milk Selling Price (₹/Litre)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" id="calcPrice" value="42.0" min="25" max="80">
+            </div>
+            <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill py-2 fw-semibold">
+              Calculate Monthly Dairy Economics
+            </button>
+          </form>
+
+          <div id="dairyCalcResults" class="mt-3 p-3 rounded-3 bg-light border">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Monthly Milk:</span>
+              <strong id="dResLitre">720 Litres</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Gross Revenue:</span>
+              <strong class="text-primary" id="dResRev">₹30,240</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Total Feed & Care Cost:</span>
+              <strong class="text-danger" id="dResCost">₹12,600</strong>
+            </div>
+            <div class="d-flex justify-content-between pt-2 border-top small">
+              <span class="fw-bold">Net Monthly Profit:</span>
+              <strong class="text-success fs-6" id="dResNet">₹17,640</strong>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Goat Income Calculator (Shown when on Goat) -->
+      {% if active_sub == 'goat_sheep' %}
+        <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+          <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-calculator text-success me-2"></i> Goat Unit Economics</h5>
+          <form id="goatCalcForm">
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Number of Adult Does (Females)</label>
+              <input type="number" class="form-control form-control-sm" id="calcDoes" value="10" min="5" max="100">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Kids Marketed Annually</label>
+              <input type="number" class="form-control form-control-sm" id="calcKids" value="18" min="5" max="200">
+            </div>
+            <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill py-2 fw-semibold">
+              Calculate Annual Returns
+            </button>
+          </form>
+
+          <div id="goatCalcResults" class="mt-3 p-3 rounded-3 bg-light border">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Annual Meat Revenue:</span>
+              <strong class="text-primary" id="gResRev">₹1,60,875</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Annual Feed & Vaccines:</span>
+              <strong class="text-danger" id="gResCost">₹57,400</strong>
+            </div>
+            <div class="d-flex justify-content-between pt-2 border-top small">
+              <span class="fw-bold">Net Annual Profit:</span>
+              <strong class="text-success fs-6" id="gResNet">₹1,03,475</strong>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Gemini Animal Husbandry Assistant -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="fs-4">🤖</span>
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">Gemini Livestock AI</h5>
+            <small class="text-muted">Ask feeding or housing questions</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <textarea class="form-control form-control-sm" id="livestockQueryInput" rows="3" placeholder="E.g., How to increase milk fat percentage in Gir cows naturally?"></textarea>
+        </div>
+
+        <button class="btn btn-success btn-sm rounded-pill w-100 py-2 fw-semibold" onclick="askLivestockAI()">
+          <i class="fa-solid fa-paper-plane me-1"></i> Ask AI Advisor
+        </button>
+
+        <div id="livestockAIRes" class="p-3 rounded-3 border mt-3 d-none" style="background: #F0FDF4; font-size: 0.85rem; max-height: 300px; overflow-y: auto;">
+          <strong class="text-success d-block mb-1">Livestock AI Guidance:</strong>
+          <div id="livestockAIText" style="line-height: 1.6; white-space: pre-line;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dairy Calculator
+const dairyForm = document.getElementById('dairyCalcForm');
+if (dairyForm) {
+  dairyForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const payload = {
+      cows_count: document.getElementById('calcCows').value,
+      avg_milk_litres_day: document.getElementById('calcYield').value,
+      milk_selling_price_litre: document.getElementById('calcPrice').value
+    };
+    try {
+      const resp = await fetch('/api/livestock/dairy-calc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const d = await resp.json();
+      document.getElementById('dResLitre').textContent = `${d.monthly_milk_litres} Litres`;
+      document.getElementById('dResRev').textContent = `₹${d.monthly_gross_revenue.toLocaleString()}`;
+      document.getElementById('dResCost').textContent = `₹${d.total_monthly_cost.toLocaleString()}`;
+      document.getElementById('dResNet').textContent = `₹${d.net_monthly_profit.toLocaleString()}`;
+    } catch(err) {
+      alert("Error calculating dairy returns.");
+    }
+  });
+}
+
+// Goat Calculator
+const goatForm = document.getElementById('goatCalcForm');
+if (goatForm) {
+  goatForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const payload = {
+      adult_does: document.getElementById('calcDoes').value,
+      kids_per_year: document.getElementById('calcKids').value
+    };
+    try {
+      const resp = await fetch('/api/livestock/goat-calc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const d = await resp.json();
+      document.getElementById('gResRev').textContent = `₹${d.gross_annual_revenue.toLocaleString()}`;
+      document.getElementById('gResCost').textContent = `₹${d.annual_expenditure.toLocaleString()}`;
+      document.getElementById('gResNet').textContent = `₹${d.net_annual_profit.toLocaleString()}`;
+    } catch(err) {
+      alert("Error calculating goat unit returns.");
+    }
+  });
+}
+
+async function askLivestockAI() {
+  const query = document.getElementById('livestockQueryInput').value.trim();
+  if (!query) {
+    alert("Please enter a question.");
+    return;
+  }
+  const sub = "{{ active_sub }}";
+  const resCard = document.getElementById('livestockAIRes');
+  const resText = document.getElementById('livestockAIText');
+  resCard.classList.remove('d-none');
+  resText.innerHTML = "<em>Consulting Gemini Livestock Specialist...</em>";
+
+  try {
+    const resp = await fetch('/api/livestock/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query, subsection: sub })
+    });
+    const d = await resp.json();
+    resText.textContent = d.answer;
+  } catch (err) {
+    resText.textContent = "Unable to connect to AI assistant right now.";
+  }
+}
+</script>
+{% endblock %}
